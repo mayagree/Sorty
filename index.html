@@ -185,6 +185,7 @@ nav button.cur{color:var(--acc)}
 .rr .cv{width:36px;height:48px;aspect-ratio:auto;border-radius:8px;flex:none}
 .rr .ct{flex:1;min-width:0;display:grid}.rr b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rr small{font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ed .tile{touch-action:none;cursor:grab;outline:1.5px dashed #00000033;outline-offset:3px;border-radius:14px}.ed .tile.drag{opacity:.6;transform:scale(1.04)}
+.cap{position:absolute;inset:0;padding:8px;color:#fff;font-size:11px;line-height:1.3;font-weight:600;text-align:start;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;text-shadow:0 1px 4px #0006}.ph .cap{display:none}
 /* compact */
 header{padding:10px 14px 2px}
 .hello{font-size:26px;letter-spacing:-.6px;margin:2px 0 10px}
@@ -357,8 +358,8 @@ function render() {
       <div>${db.items.length ? 'לא נמצאו תוצאות' : 'עדיין אין כאן רילס. שתפי ריל מאינסטגרם, לחצי +, או ייבאי דרך ⋯'}</div>${S.q.trim().length > 1 && set.key && !(S.exp && S.exp.q === S.q.trim().toLowerCase()) ? '<button class="btn" id="goExp">הרחבי חיפוש עם ג׳מיני</button>' : ''}</div>`;
     $('#list').innerHTML = out; return;
   }
-  const thumb = it => { const g = parseIG(it.url); return `<div class="cv" style="${mesh(it.folders[0] || '')}" ${g ? `data-try="${esc((it.th ? it.th + '|' : '') + g.url + 'media/?size=m')}"` : ''}></div>`; };
-  if (set.vr === 'g') out += `<div class="grid rg">${items.slice(0, 300).map(it => `<div class="rt" data-id="${it.id}" data-a="play">${thumb(it)}<small>${it.note ? esc(it.note) : (it.author ? '@' + esc(it.author) : 'ללא תיאור')}</small></div>`).join('')}</div>`;
+  const thumb = (it, cap) => { const g = parseIG(it.url); return `<div class="cv" style="${mesh(it.folders[0] || '')}" ${g ? `data-try="${esc((it.th ? it.th + '|' : '') + g.url + 'media/?size=m')}"` : ''}>${cap ? `<span class="cap">${esc((it.note || (it.author ? '@' + it.author : '')).slice(0, 70))}</span>` : ''}</div>`; };
+  if (set.vr === 'g') out += `<div class="grid rg">${items.slice(0, 300).map(it => `<div class="rt" data-id="${it.id}" data-a="play">${thumb(it, 1)}<small>${it.note ? esc(it.note) : (it.author ? '@' + esc(it.author) : 'ללא תיאור')}</small></div>`).join('')}</div>`;
   else if (set.vr === 'l') out += `<div class="lst">${items.slice(0, 300).map(it => `<div class="rr" data-id="${it.id}" data-a="play">${thumb(it)}<div class="ct"><b>${it.note ? esc(it.note) : 'ללא תיאור'}</b><small>${it.author ? '@' + esc(it.author) + ' · ' : ''}${esc(it.folders.map(leaf).join(', '))}</small></div></div>`).join('')}</div>`;
   else   out += items.slice(0, 300).map(it => {
     const open = S.open.has(it.id), ig = parseIG(it.url);
@@ -567,9 +568,14 @@ function mesh(f) {
   return `background-color:${pal(f)};background-image:radial-gradient(circle at ${r(1)}% ${r(2)}%,${c(1)} 0,transparent 62%),radial-gradient(circle at ${r(3)}% ${r(4)}%,${c(2)} 0,transparent 58%),radial-gradient(circle at ${r(5)}% ${r(6)}%,${c(3)}cc 0,transparent 55%)`;
 }
 const IO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { IO.unobserve(en.target); tryCover(en.target); } }), { rootMargin: '200px' }) : null;
-function tryCover(cv) {
-  const urls = (cv.dataset.try || '').split('|').filter(Boolean);
-  (function next() { const u = urls.shift(); if (!u) return; const im = new Image(); im.referrerPolicy = 'no-referrer'; im.onload = () => { if (im.naturalWidth > 20) { cv.style.backgroundImage = `url(${u})`; cv.classList.add('ph'); } else next(); }; im.onerror = next; im.src = u; })();
+const PV = { ok: 0, fail: 0, q: [], run: 0, t: null };
+function pvDone() { clearTimeout(PV.t); PV.t = setTimeout(() => logEv('preview', `תצוגות מקדימות: נטענו ${PV.ok}, נכשלו ${PV.fail}`), 4000); }
+function tryCover(cv) { PV.q.push(cv); pump(); }
+function pump() { while (PV.run < 3 && PV.q.length) { const cv = PV.q.shift(); PV.run++; load1(cv, () => { PV.run--; pump(); }); } }
+function load1(cv, fin) {
+  const base = (cv.dataset.try || '').split('|').filter(Boolean), urls = []; base.forEach(u => { urls.push([u, 'no-referrer']); if (/media\/\?size=m/.test(u)) { urls.push([u.replace('size=m', 'size=l'), 'no-referrer']); urls.push([u, 'origin']); } });
+  (function next() { const e = urls.shift(); if (!e) { PV.fail++; pvDone(); return fin(); } const im = new Image(); im.referrerPolicy = e[1]; const to = setTimeout(() => { im.onload = im.onerror = null; next(); }, 8000);
+    im.onload = () => { clearTimeout(to); if (im.naturalWidth > 20) { cv.style.backgroundImage = `url(${e[0]})`; cv.classList.add('ph'); PV.ok++; pvDone(); fin(); } else next(); }; im.onerror = () => { clearTimeout(to); next(); }; im.src = e[0]; })();
 }
 function observeCovers() { document.querySelectorAll('.cv[data-try]').forEach(cv => IO ? IO.observe(cv) : tryCover(cv)); }
 let lpT, lpDone = false;
