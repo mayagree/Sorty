@@ -165,6 +165,8 @@ nav button.cur{color:var(--acc)}
 .tile .cv.mos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;padding:4px;place-items:stretch}
 .mc{border-radius:7px;background:#ffffff99;overflow:hidden;display:block;min-width:0;min-height:0}
 .mc img{width:100%;height:100%;object-fit:cover;display:block}
+.ps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.ps button{padding:6px 12px;border-radius:16px;border:1.5px dashed var(--acc);color:var(--ink);background:none;font-size:13px}
 /* compact */
 header{padding:10px 14px 2px}
 .hello{font-size:26px;letter-spacing:-.6px;margin:2px 0 10px}
@@ -318,6 +320,33 @@ function render() {
   $('#list').innerHTML = out; observeCovers();
 }
 
+// ---------- smart folder suggestions (local, free) ----------
+const STOP = new Set('של את על עם זה לא כל או אם גם הוא היא אני יש אין מה כי the and for with this that you are from reel reels'.split(' '));
+const toks = s => [...new Set((String(s || '').toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) || []).filter(t => !STOP.has(t)))];
+const tm = (a, b) => a === b || (Math.min(a.length, b.length) >= 3 && (a.startsWith(b) || b.startsWith(a)));
+const TC = new Map();
+function itTok(it) { const k = (it.note || '') + '|' + (it.aiTags || []).join(' '); let c = TC.get(it.id); if (!c || c.k !== k) { c = { k, t: toks(k) }; TC.set(it.id, c); } return c.t; }
+function suggest(text, author) {
+  const q = toks(text), sc = new Map(), add = (f, w) => { if (f !== DEF && db.folders.includes(f)) sc.set(f, (sc.get(f) || 0) + w); };
+  const fc = new Map(); db.items.forEach(i => i.folders.forEach(f => fc.set(f, (fc.get(f) || 0) + 1)));
+  if (q.length) {
+    db.folders.forEach(f => { if (f === DEF) return; const ft = toks(f.replace(/\//g, ' ')); let m = 0; q.forEach(a => { if (ft.some(b => tm(a, b))) m++; }); if (m) add(f, 3 * m); });
+    const raw = new Map();
+    for (const it of db.items) { if (!it.note && !(it.aiTags || []).length) continue; const t = itTok(it); let o = 0; for (const a of q) if (t.some(b => tm(a, b))) o++; if (o) it.folders.forEach(f => raw.set(f, (raw.get(f) || 0) + o)); }
+    raw.forEach((v, f) => add(f, 3 * v / Math.sqrt(1 + (fc.get(f) || 0))));
+  }
+  if (author) { const a = author.toLowerCase(), same = db.items.filter(i => i.author && i.author.toLowerCase() === a); if (same.length) { const raw = new Map(); same.forEach(i => i.folders.forEach(f => raw.set(f, (raw.get(f) || 0) + 1))); raw.forEach((v, f) => add(f, 6 * v / same.length)); } }
+  return sc;
+}
+async function suggestSem(text, sc) {
+  if (!set.smart || !VEC.size || !(EM.pipe || window.__embedStub) || toks(text).length < 1) return sc;
+  try {
+    const qv = (await embed([text], 'query: '))[0], byId = new Map(db.items.map(i => [i.id, i])), hits = [];
+    VEC.forEach((r, id) => { let d = 0; for (let i = 0; i < qv.length; i++) d += qv[i] * r.v[i]; if (d > 0.8) hits.push([d, id]); });
+    hits.sort((a, b) => b[0] - a[0]).slice(0, 15).forEach(([d, id]) => { const it = byId.get(id); if (it) it.folders.forEach(f => { if (f !== DEF && db.folders.includes(f)) sc.set(f, (sc.get(f) || 0) + 6 * (d - 0.8) / 0.2); }); });
+  } catch (e) {}
+  return sc;
+}
 // ---------- add / edit / sort sheet ----------
 function openSheet(item, prefillUrl, opts) {
   opts = opts || {};
@@ -331,7 +360,7 @@ function openSheet(item, prefillUrl, opts) {
     <div ${opts.sort ? 'hidden' : ''}><label>לינק לריל</label><input class="f" id="u" dir="ltr" placeholder="https://www.instagram.com/reel/…"></div>
     <div><label>תיאור / מילות מפתח (אופציונלי)</label><textarea class="f" id="n" placeholder="למשל: חולצה מגניבה, תפירה קלה"></textarea></div>
     <div><label>תיקיות (אפשר כמה; לתת-תיקייה: הורה / ילד)</label>
-      <div class="fbox" id="fb"></div><div class="sug" id="sg"></div>
+      <div class="fbox" id="fb"></div><div class="ps" id="ps" hidden></div><div class="sug" id="sg"></div>
       <div class="row" style="margin-top:8px"><button class="btn" id="br">📂 Browse</button><span class="sp"></span><small class="mu">ריק = ${DEF}</small></div>
       <div class="browse" id="bw" hidden></div></div>
     ${item && set.key ? `<div class="row"><small class="mu sp" id="aitg">${(item.aiTags || []).length ? item.aiTags.map(t => '#' + esc(t)).join(' ') : 'אין עדיין תגיות AI'}</small><button class="btn" id="ai">שפר עם ג׳מיני</button></div>` : ''}
@@ -344,13 +373,27 @@ function openSheet(item, prefillUrl, opts) {
   const fb = ov.querySelector('#fb'), sg = ov.querySelector('#sg'), bw = ov.querySelector('#bw');
   let inp;
   const addF = v => { v = norm(v); if (v && !st.folders.some(f => f.toLowerCase() === v.toLowerCase())) st.folders.push(db.folders.find(f => f.toLowerCase() === v.toLowerCase()) || v); };
+  let pcur = [], ptok = 0;
+  function drawPS() {
+    const list = pcur.filter(f => !st.folders.includes(f)).slice(0, 5), ps = ov.querySelector('#ps');
+    ps.hidden = !list.length;
+    ps.innerHTML = '<small class="mu">הצעה:</small>' + list.map(f => `<button data-f="${esc(f)}">${esc(f)}</button>`).join('');
+    ps.querySelectorAll('button').forEach(b => b.onclick = () => { addF(b.dataset.f); drawF(); drawB(); });
+  }
+  async function runSuggest() {
+    const my = ++ptok, txt = n.value + ' ' + (item ? item.author || '' : ''), au = (item && item.author) || (n.value.match(/@([\w.]+)/) || [])[1] || '';
+    let sc = suggest(txt, au); const top = m => [...m].filter(([, v]) => v >= 2).sort((a, b) => b[1] - a[1]).map(([f]) => f);
+    pcur = top(sc); drawPS();
+    sc = await suggestSem(txt, sc); if (my !== ptok) return; pcur = top(sc); drawPS();
+  }
+  let sT; n.addEventListener('input', () => { clearTimeout(sT); sT = setTimeout(runSuggest, 350); });
   function drawF() {
     const keep = inp ? inp.value : '';
     fb.innerHTML = st.folders.map(f => `<span class="tag x" data-f="${esc(f)}">${esc(f)}</span>`).join('') + `<input id="fi" placeholder="${st.folders.length ? '' : 'הקלידי שם תיקייה…'}">`;
     inp = fb.querySelector('#fi'); inp.value = keep; inp.oninput = drawS;
     inp.onkeydown = e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addF(inp.value); inp.value = ''; drawF(); inp.focus(); } else if (e.key === 'Backspace' && !inp.value) { st.folders.pop(); drawF(); inp.focus(); } };
     fb.querySelectorAll('.tag.x').forEach(t => t.onclick = () => { st.folders = st.folders.filter(f => f !== t.dataset.f); drawF(); drawB(); });
-    drawS();
+    drawS(); drawPS();
   }
   function drawS() {
     const v = inp.value.trim().toLowerCase();
@@ -366,7 +409,7 @@ function openSheet(item, prefillUrl, opts) {
     bw.querySelectorAll('input').forEach(c => c.onchange = () => { st.folders = c.checked ? [...st.folders, c.dataset.f] : st.folders.filter(f => f !== c.dataset.f); drawF(); });
   }
   ov.querySelector('#br').onclick = () => { st.browse = !st.browse; drawB(); };
-  drawF(); drawB();
+  drawF(); drawB(); runSuggest();
   setTimeout(() => n.focus(), 50);
   const next = () => { close(); render(); const nx = unsorted().find(i => !S.skip.has(i.id)); if (nx) openSheet(nx, null, { sort: true }); else toast('סיימת את המיון 🎉'); };
   if (opts.sort) ov.querySelector('#sk').onclick = () => { S.skip.add(item.id); next(); };
