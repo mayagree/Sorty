@@ -258,8 +258,9 @@ const depth = f => f.split(SEP).length - 1;
 const parentOf = f => f.includes(SEP) ? f.slice(0, f.lastIndexOf(SEP)) : null;
 function ensure(p) { p = norm(p); if (!p) return; const parts = p.split(SEP); for (let i = 1; i <= parts.length; i++) { const a = parts.slice(0, i).join(SEP); if (!db.folders.includes(a)) db.folders.push(a); } }
 const inSub = (it, f) => it.folders.some(x => x === f || x.startsWith(f + SEP));
-const kids = p => db.folders.filter(f => p === null ? !f.includes(SEP) : (f.startsWith(p + SEP) && !f.slice(p.length + SEP.length).includes(SEP)))
-  .sort((a, b) => a === DEF ? 1 : b === DEF ? -1 : a.localeCompare(b, 'he'));
+const lastMap = () => { const m = new Map(); for (const it of db.items) for (const f of it.folders) { const ps = f.split(SEP); for (let i = 1; i <= ps.length; i++) { const k = ps.slice(0, i).join(SEP); if ((m.get(k) || 0) < it.date) m.set(k, it.date); } } return m; };
+const kids = p => { const lm = lastMap(); return db.folders.filter(f => p === null ? !f.includes(SEP) : (f.startsWith(p + SEP) && !f.slice(p.length + SEP.length).includes(SEP)))
+  .sort((a, b) => a === DEF ? 1 : b === DEF ? -1 : ((lm.get(b) || 0) - (lm.get(a) || 0)) || a.localeCompare(b, 'he')); };
 const count = f => db.items.filter(i => inSub(i, f)).length;
 function remap(old, nw) { // rename/move folder and descendants
   const m = f => (f === old || f.startsWith(old + SEP)) ? nw + f.slice(old.length) : f;
