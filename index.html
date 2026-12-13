@@ -270,7 +270,24 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function toast(m, lb, fn) { const t = $('#toast'); t.textContent = m; if (lb) { const b = document.createElement('button'); b.className = 'ta'; b.textContent = lb; b.onclick = () => { t.classList.remove('on'); fn(); }; t.appendChild(b); } t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), lb ? 6000 : 2400); }
-function mk() { const ov = document.createElement('div'); ov.className = 'ov'; document.body.appendChild(ov); ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); }); return ov; }
+function mk() { const ov = document.createElement('div'); ov.className = 'ov'; document.body.appendChild(ov); pushLayer(ov); ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); }); return ov; }
+
+// ---------- Android back button ----------
+let HID = 0, IGN = 0; const LAY = [], STALE = new Set();
+const dep = p => p ? p.split(SEP).length : 0;
+try { history.replaceState({ id: 0 }, ''); } catch (e) {}
+function pushLayer(el) { const id = ++HID; history.pushState({ id }, ''); el._hid = id; LAY.push(el); }
+function setPath(p) { const cur = dep(S.path), nw = dep(p); S.path = p;
+  if (nw > cur) for (let i = cur; i < nw; i++) history.pushState({ id: ++HID }, '');
+  else if (nw < cur) { IGN++; history.go(-(cur - nw)); } }
+new MutationObserver(() => { for (let i = LAY.length - 1; i >= 0; i--) { const el = LAY[i]; if (el.isConnected) continue; LAY.splice(i, 1);
+  if (history.state && history.state.id === el._hid) { IGN++; history.back(); } else STALE.add(el._hid); } }).observe(document.body, { childList: true });
+addEventListener('popstate', e => {
+  if (IGN > 0) { IGN--; return; }
+  if (e.state && STALE.has(e.state.id)) { STALE.delete(e.state.id); IGN++; history.back(); return; }
+  if (LAY.length) { LAY.pop().remove(); return; }
+  if (S.path) { const ps = S.path.split(SEP); ps.pop(); S.path = ps.join(SEP) || null; render(); }
+});
 
 // ---------- folders (paths joined by " / ") ----------
 const norm = p => String(p).split('/').map(s => s.trim().replace(/^#/, '')).filter(Boolean).join(SEP);
@@ -486,7 +503,7 @@ function openSheet(item, prefillUrl, opts) {
 // ---------- viewer ----------
 function openViewer(it) {
   const ig = parseIG(it.url); if (!ig) return;
-  const v = document.createElement('div'); v.className = 'viewer';
+  const v = document.createElement('div'); v.className = 'viewer'; pushLayer(v);
   v.innerHTML = `<button class="vb" id="vx">${IC.x}</button>
     <div class="vf"><div class="vw"><iframe src="${esc(ig.embed)}" allowfullscreen allow="encrypted-media; autoplay; fullscreen"></iframe></div></div>
     <div class="vs"><div class="note ${it.note ? '' : 'empty'}">${it.note ? esc(it.note) : 'ללא תיאור'}</div>${it.author ? `<div class="auth">@${esc(it.author)}</div>` : ''}
@@ -536,8 +553,8 @@ function openFolders() {
 
 // ---------- events ----------
 $('#q').oninput = e => { S.q = e.target.value; S.exp = S.exp && S.exp.q === S.q.trim().toLowerCase() ? S.exp : null; render(); scheduleSem(); };
-$('#nHome').onclick = () => { S.path = null; S.q = ''; $('#q').value = ''; render(); scrollTo({ top: 0, behavior: 'smooth' }); };
-$('#chips').onclick = e => { const b = e.target.closest('.chip'); if (b) { S.path = b.dataset.f || null; render(); } };
+$('#nHome').onclick = () => { setPath(null); S.q = ''; $('#q').value = ''; render(); scrollTo({ top: 0, behavior: 'smooth' }); };
+$('#chips').onclick = e => { const b = e.target.closest('.chip'); if (b) { setPath(b.dataset.f || null); render(); } };
 const PAL = ['#5b1f2b','#1f3d33','#23394d','#4a2c45','#6b3a24','#3b4a2e','#2d2f45','#6a5230','#1d4a4f','#4a2a2a','#3a3a3a','#52304a'];
 const hue = f => { let h = 0; for (const c of f) h = (h * 31 + c.charCodeAt(0)) % 997; return h; };
 const pal = f => PAL[hue(f) % PAL.length];
@@ -558,7 +575,7 @@ $('#list').addEventListener('contextmenu', e => { if (e.target.closest('.tile'))
 $('#list').onclick = e => {
   if (lpDone) { lpDone = false; return; }
   const cvb = e.target.closest('[data-cv]'); if (cvb) { pickCover(cvb.dataset.cv); return; }
-  const tl = e.target.closest('.tile'); if (tl) { S.path = tl.dataset.f; render(); scrollTo(0, 0); return; }
+  const tl = e.target.closest('.tile'); if (tl) { setPath(tl.dataset.f); render(); scrollTo(0, 0); return; }
   if (e.target.id === 'goSort') return startSort();
   if (e.target.id === 'goExp') return expandQuery(S.q.trim().toLowerCase());
   if (e.target.closest('[data-ed]')) { S.ed = !S.ed; render(); return; }
@@ -819,7 +836,7 @@ function scheduleSem() {
 const ADM = { draw: null, tab: 'sum', busy: false, msg: '', f: 'all', arm: null, est: '' };
 function refreshAdmin() { if (ADM.draw && ADM.tab !== 'set') ADM.draw(); }
 function openAdmin() {
-  const pg = document.createElement('div'); pg.className = 'page'; document.body.appendChild(pg);
+  const pg = document.createElement('div'); pg.className = 'page'; document.body.appendChild(pg); pushLayer(pg);
   try { navigator.storage.estimate().then(e => { ADM.est = `${(e.usage / 1048576).toFixed(1)} MB`; refreshAdmin(); }); } catch (e) {}
   const KL = { gemini: "ג׳מיני", local: 'מקומי', search: 'חיפוש', data: 'נתונים', error: 'שגיאה' };
   const tm = t => new Date(t).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
