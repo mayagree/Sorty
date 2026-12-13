@@ -240,7 +240,7 @@ body{padding-bottom:96px}
 <script>
 const KEY = 'reelsvault.v1', DEF = 'למיון', SEP = ' / ';
 let db = { items: [], folders: [DEF] };
-const IC = {edit: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',trash: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',grid: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',list: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',play: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>',x: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M6 6l12 12M18 6L6 18"/></svg>',ext: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M7 17L17 7M9 7h8v8"/></svg>',film: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 10h5M3 14h5M16 10h5M16 14h5"/></svg>',folder: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>',up: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>',down: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>',more: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" style="vertical-align:-.14em"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>', check: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M5 12l5 5 9-10"/></svg>', back: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'};
+const IC = {edit: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',trash: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',grid: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',list: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',play: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>',x: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M6 6l12 12M18 6L6 18"/></svg>',ext: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M7 17L17 7M9 7h8v8"/></svg>',film: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 10h5M3 14h5M16 10h5M16 14h5"/></svg>',folder: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>',up: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>',down: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>',chevL: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M15 6l-6 6 6 6"/></svg>', chevR: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M9 6l6 6-6 6"/></svg>', more: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" style="vertical-align:-.14em"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>', check: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M5 12l5 5 9-10"/></svg>', back: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'};
 const S = { q: '', path: null, open: new Set(), arm: null, skip: new Set(), sem: null, exp: null, semSet: new Set(), aiSet: new Set() };
 
 // ---------- storage ----------
@@ -501,27 +501,38 @@ function openSheet(item, prefillUrl, opts) {
 }
 
 // ---------- viewer ----------
-function openViewer(it) {
-  const ig = parseIG(it.url); if (!ig) return;
-  const v = document.createElement('div'); v.className = 'viewer'; pushLayer(v);
-  v.innerHTML = `<div class="vtop"><button class="vb" id="vx">${IC.x}</button><div class="vpl">${it.folders.map(f => `<span class="tag">${esc(f)}</span>`).join('')}</div></div>
+function openViewer(it0, list) {
+  list = list && list.length ? list : [it0]; let idx = Math.max(0, list.indexOf(it0));
+  if (!parseIG(it0.url)) return;
+  const v = document.createElement('div'); v.className = 'viewer'; pushLayer(v); document.body.appendChild(v);
+  const fit = () => { const f = v.querySelector('.vf'), i = v.querySelector('.vi'); if (!f || !i) return; const W = Math.min(f.clientWidth, 520), H = W * 1.26, k = Math.max(1, f.clientHeight / H); i.style.width = W + 'px'; i.style.height = H + 'px'; i.style.transform = `translateX(-50%) scale(${k})`; };
+  addEventListener('resize', fit); new MutationObserver(function () { if (!v.isConnected) { removeEventListener('resize', fit); this.disconnect(); } }).observe(document.body, { childList: true });
+  const go = d => { const n = idx + d; if (n < 0 || n >= list.length) return; idx = n; show(); };
+  function show() {
+    const it = list[idx], ig = parseIG(it.url) || { embed: '' };
+    v.innerHTML = `<div class="vtop"><button class="vb" id="vx">${IC.x}</button><div class="vpl">${it.folders.map(f => `<span class="tag">${esc(f)}</span>`).join('')}</div></div>
     <div class="vf"><div class="vi"><iframe src="${esc(ig.embed)}" allowfullscreen allow="encrypted-media; autoplay; fullscreen"></iframe></div></div>
     <div class="vs"><div class="row" style="align-items:flex-start"><div class="sp"><div class="note ${it.note ? '' : 'empty'}">${it.note ? esc(it.note) : 'ללא תיאור'}</div>${it.author ? `<div class="auth">@${esc(it.author)}</div>` : ''}</div><button class="btn sm" id="vm">${IC.more}</button></div>
       ${it.aiSummary ? `<small class="mu">${esc(it.aiSummary)}</small>` : ''}${(it.aiTags || []).length ? `<small class="mu">${it.aiTags.map(t => '#' + esc(t)).join(' ')}</small>` : ''}
       <small class="mu">אם לא מתנגן:</small>
-      <a class="btn pri" style="text-align:center;padding:12px" href="${esc(it.url)}" target="_blank" rel="noopener">פתח באינסטגרם ${IC.ext}</a></div>`;
-  document.body.appendChild(v);
-  const fit = () => { const f = v.querySelector('.vf'), i = v.querySelector('.vi'), W = Math.min(f.clientWidth, 520), H = W * 1.26, k = Math.max(1, f.clientHeight / H); i.style.width = W + 'px'; i.style.height = H + 'px'; i.style.transform = `translateX(-50%) scale(${k})`; };
-  fit(); addEventListener('resize', fit); new MutationObserver(function () { if (!v.isConnected) { removeEventListener('resize', fit); this.disconnect(); } }).observe(document.body, { childList: true });
-  v.querySelector('#vx').onclick = () => v.remove();
-  v.querySelector('#vm').onclick = () => {
-    const ov = mk(); ov.innerHTML = `<div class="sheet"><button class="btn" id="mc">${IC.film} תמונת שער</button><button class="btn" id="me">${IC.edit} עריכה</button><button class="btn" id="md">${IC.trash} מחיקה</button><button class="btn sm" id="mx">סגור</button></div>`;
-    ov.querySelector('#mx').onclick = () => ov.remove();
-    ov.querySelector('#mc').onclick = () => { ov.remove(); pickReelCover(it, () => render()); };
-    ov.querySelector('#me').onclick = () => { ov.remove(); v.remove(); openSheet(it); };
-    ov.querySelector('#md').onclick = e => { const bt = e.currentTarget; if (!bt.dataset.arm) { bt.dataset.arm = 1; bt.classList.add('red'); bt.textContent = 'למחוק? לחצי שוב'; return; }
-      db.items = db.items.filter(i => i !== it); VEC.delete(it.id); idbDel(it.id); save(); logEv('data', 'ריל נמחק'); toast('נמחק'); ov.remove(); v.remove(); render(); };
-  };
+      <div class="row"><button class="btn sm" id="vp" ${idx >= list.length - 1 ? 'disabled' : ''}>${IC.chevR}</button><a class="btn pri sp" style="text-align:center;padding:12px" href="${esc(it.url)}" target="_blank" rel="noopener">פתח באינסטגרם ${IC.ext}</a><button class="btn sm" id="vn" ${idx <= 0 ? 'disabled' : ''}>${IC.chevL}</button></div>
+      ${list.length > 1 ? `<small class="mu" style="text-align:center">${idx + 1} / ${list.length}</small>` : ''}</div>`;
+    fit();
+    v.querySelector('#vx').onclick = () => v.remove();
+    v.querySelector('#vp').onclick = () => go(1); v.querySelector('#vn').onclick = () => go(-1);
+    let x0 = null; const vs = v.querySelector('.vs');
+    vs.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    vs.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); });
+    v.querySelector('#vm').onclick = () => {
+      const ov = mk(); ov.innerHTML = `<div class="sheet"><button class="btn" id="mc">${IC.film} תמונת שער</button><button class="btn" id="me">${IC.edit} עריכה</button><button class="btn" id="md">${IC.trash} מחיקה</button><button class="btn sm" id="mx">סגור</button></div>`;
+      ov.querySelector('#mx').onclick = () => ov.remove();
+      ov.querySelector('#mc').onclick = () => { ov.remove(); pickReelCover(it, () => render()); };
+      ov.querySelector('#me').onclick = () => { ov.remove(); v.remove(); openSheet(it); };
+      ov.querySelector('#md').onclick = e => { const bt = e.currentTarget; if (!bt.dataset.arm) { bt.dataset.arm = 1; bt.classList.add('red'); bt.textContent = 'למחוק? לחצי שוב'; return; }
+        db.items = db.items.filter(i => i !== it); VEC.delete(it.id); idbDel(it.id); save(); logEv('data', 'ריל נמחק'); toast('נמחק'); ov.remove(); v.remove(); render(); };
+    };
+  }
+  show();
 }
 
 // ---------- folder manager ----------
@@ -595,7 +606,7 @@ $('#list').onclick = e => {
   if (e.target.closest('[data-ren]') && S.path) return renameCur();
   const card = e.target.closest('.card,.rt,.rr'); const a = e.target.closest('[data-a]'); if (!card || !a) return;
   const it = db.items.find(i => i.id === card.dataset.id);
-  if (a.dataset.a === 'play') openViewer(it);
+  if (a.dataset.a === 'play') openViewer(it, filtered().slice(0, 300));
   if (a.dataset.a === 'edit') openSheet(it);
   if (a.dataset.a === 'del') { if (S.arm === it.id) { db.items = db.items.filter(i => i !== it); VEC.delete(it.id); idbDel(it.id); S.arm = null; save(); logEv('data', 'ריל נמחק'); toast('נמחק'); } else S.arm = it.id; render(); }
 };
