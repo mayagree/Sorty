@@ -244,6 +244,13 @@ function fixMoji(s) {
 }
 function load() { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.items)) { db = d; if (!Array.isArray(db.folders)) db.folders = []; const OLD = 'כללי / למיון'; db.folders = db.folders.filter(f => f !== OLD && f !== 'כללי'); db.items.forEach(i => i.folders = [...new Set(i.folders.map(f => f === OLD ? 'למיון' : f))]); db.folders = [...new Set(db.folders.map(fixMoji))]; db.items.forEach(i => { i.folders = [...new Set(i.folders.map(fixMoji))]; if (i.author) i.author = fixMoji(i.author); if (i.note) i.note = fixMoji(i.note); }); } } catch (e) {} if (!db.folders.includes(DEF)) db.folders.push(DEF); }
 let COV = {}; try { COV = JSON.parse(localStorage.getItem('reelsvault.covers')) || {}; } catch (e) {}
+function pickReelCover(it, done) {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
+  i.onchange = () => { const fl = i.files[0]; if (!fl) return; const im = new Image(); im.onload = () => {
+    const W = 240, H = 320, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k;
+    cv.getContext('2d').drawImage(im, (W - w) / 2, (H - h) / 2, w, h); it.th = cv.toDataURL('image/jpeg', .72); save(); URL.revokeObjectURL(im.src); toast('התמונה נשמרה'); done(); }; im.src = URL.createObjectURL(fl); };
+  i.click();
+}
 function pickCover(f) {
   const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
   i.onchange = () => { const fl = i.files[0]; if (!fl) return; const im = new Image(); im.onload = () => {
@@ -475,11 +482,12 @@ function openViewer(it) {
     <div class="vf"><iframe src="${esc(ig.embed)}" allowfullscreen allow="encrypted-media; autoplay; fullscreen"></iframe><div class="vh">${IC.down.replace('M12 4v12M7 11l5 5 5-5M5 20h14','M6 9l6 6 6-6')} גללי מהפס התחתון לפרטים</div></div>
     <div class="vs"><div class="note ${it.note ? '' : 'empty'}">${it.note ? esc(it.note) : 'ללא תיאור'}</div>${it.author ? `<div class="auth">@${esc(it.author)}</div>` : ''}
       <div class="tags" style="margin:0">${it.folders.map(f => `<span class="tag">${esc(f)}</span>`).join('')}</div>${it.aiSummary ? `<small class="mu">${esc(it.aiSummary)}</small>` : ''}${(it.aiTags || []).length ? `<small class="mu">${it.aiTags.map(t => '#' + esc(t)).join(' ')}</small>` : ''}
-      <div class="row"><button class="btn sm" id="ve">${IC.edit} עריכה</button><button class="btn sm" id="vd">${IC.trash} מחיקה</button></div>
+      <div class="row"><button class="btn sm" id="vc">${IC.film} תמונת שער</button><button class="btn sm" id="ve">${IC.edit} עריכה</button><button class="btn sm" id="vd">${IC.trash} מחיקה</button></div>
       <div class="row"><a class="btn pri sp" style="text-align:center;padding:14px" href="${esc(it.url)}" target="_blank" rel="noopener">פתח באינסטגרם ${IC.ext}</a></div>
       <small class="mu">לא נטען? ריל פרטי או שנמחק, או שנדרשת התחברות. פתחי באינסטגרם.</small></div>`;
   document.body.appendChild(v);
   v.querySelector('#vx').onclick = () => v.remove();
+  v.querySelector('#vc').onclick = () => pickReelCover(it, () => render());
   v.querySelector('#ve').onclick = () => { v.remove(); openSheet(it); };
   v.querySelector('#vd').onclick = e => { const b = e.currentTarget; if (!b.dataset.arm) { b.dataset.arm = 1; b.classList.add('red'); b.innerHTML = 'למחוק? לחצי שוב'; return; }
     db.items = db.items.filter(i => i !== it); VEC.delete(it.id); idbDel(it.id); save(); logEv('data', 'ריל נמחק'); toast('נמחק'); v.remove(); render(); };
