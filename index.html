@@ -167,6 +167,21 @@ nav button.cur{color:var(--acc)}
 .mc img{width:100%;height:100%;object-fit:cover;display:block}
 .ps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .ps button{padding:6px 12px;border-radius:16px;border:1.5px dashed var(--acc);color:var(--ink);background:none;font-size:13px}
+.tb .sp{flex:1}
+.tb{display:flex;align-items:center;margin:2px 0 6px}
+.vt{border:0;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);border-radius:12px;padding:4px 10px;font-size:13px;color:var(--ink)}
+.lst{display:grid;gap:6px}
+.lst .tile{display:flex;align-items:center;gap:10px;grid-template-columns:none}
+.lst .tile .cv{width:40px;height:40px;aspect-ratio:auto;border-radius:10px;flex:none}
+.lst .tile b{flex:1;font-size:14px}.lst .tile small{margin:0}
+.rg{grid-template-columns:repeat(3,1fr)}
+.rt{position:relative;display:grid;gap:3px;min-width:0;cursor:pointer}
+.rt .cv,.rr .cv{position:relative;aspect-ratio:3/4;border-radius:12px;background-size:cover;background-position:center;border:1px solid #ffffffaa}
+.rt small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mu)}
+.rt .eb{position:absolute;top:5px;inset-inline-end:5px;width:24px;height:24px;border-radius:50%;border:0;background:#ffffffd0;font-size:11px;padding:0}
+.rr{display:flex;align-items:center;gap:10px;padding:6px;border-radius:14px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);cursor:pointer}
+.rr .cv{width:36px;height:48px;aspect-ratio:auto;border-radius:8px;flex:none}
+.rr .ct{flex:1;min-width:0;display:grid}.rr b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rr small{font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* compact */
 header{padding:10px 14px 2px}
 .hello{font-size:26px;letter-spacing:-.6px;margin:2px 0 10px}
@@ -291,17 +306,22 @@ function render() {
   let out = (un && !S.q && !S.path) ? `<div class="banner"><span>${un} רילס ממתינים למיון</span><button class="btn pri" id="goSort">מיון מהיר</button></div>` : '';
   if (!S.q.trim()) {
     const ks = kids(S.path);
-    if (ks.length) out += `<div class="grid">${ks.map(f => { const c = COV[f]; const last = c ? [] : db.items.filter(i => inSub(i, f)).sort((a, b) => b.date - a.date).slice(0, 4).map(i => parseIG(i.url)).filter(Boolean).map(g => g.url + 'media/?size=m');
-      return `<div class="tile" data-f="${esc(f)}"><div class="cv" ${c ? `style="background-image:url(${c})"` : `style="${mesh(f)}" data-try="${esc(last.join('|'))}"`}></div><b>${esc(leaf(f))}</b><small>${count(f)}</small></div>`; }).join('')}</div>`;
+    const tbar = (k, extra) => `<div class="tb"><span class="sp">${extra || ''}</span><button class="vt" data-vt="${k}" title="תצוגה">${set[k] === 'g' ? '☰' : '▦'}</button></div>`;
+    if (S.path || ks.length) out += tbar('vf', S.path ? `<button class="vt" data-ren="1">✏️ שם התיקייה</button>` : '');
+    if (ks.length) { const lst = set.vf === 'l'; out += `<div class="${lst ? 'lst' : 'grid'}">${ks.map(f => { const c = COV[f]; const last = c ? [] : db.items.filter(i => inSub(i, f)).sort((a, b) => b.date - a.date).slice(0, 4).map(i => parseIG(i.url)).filter(Boolean).map(g => g.url + 'media/?size=m');
+      return `<div class="tile" data-f="${esc(f)}"><div class="cv" ${c ? `style="background-image:url(${c})"` : `style="${mesh(f)}" data-try="${esc(last.join('|'))}"`}></div><b>${esc(leaf(f))}</b><small>${count(f)}</small></div>`; }).join('')}</div>`; }
     if (!S.path) { if (!db.items.length) out += `<div class="empty-state"><div>עדיין אין כאן רילס. שתפי ריל מאינסטגרם או ייבאי דרך ⋯</div></div>`; $('#list').innerHTML = out; observeCovers(); return; }
-    if (ks.length && items.length) out += `<small class="mu sec">כל הרילס בתיקייה</small>`;
+    if (items.length) out += `<div class="tb"><small class="mu sp">${ks.length ? 'כל הרילס בתיקייה' : ''}</small><button class="vt" data-vt="vr">${set.vr === 'g' ? '☰' : '▦'}</button></div>`;
   }
   if (!items.length) {
     out += `<div class="empty-state"><div style="font-size:40px">🎞️</div>
       <div>${db.items.length ? 'לא נמצאו תוצאות' : 'עדיין אין כאן רילס. שתפי ריל מאינסטגרם, לחצי +, או ייבאי דרך ⋯'}</div>${S.q.trim().length > 1 && set.key && !(S.exp && S.exp.q === S.q.trim().toLowerCase()) ? '<button class="btn" id="goExp">הרחבי חיפוש עם ג׳מיני</button>' : ''}</div>`;
     $('#list').innerHTML = out; return;
   }
-  out += items.slice(0, 300).map(it => {
+  const thumb = it => { const g = parseIG(it.url); return `<div class="cv" style="${mesh(it.folders[0] || '')}" ${g ? `data-try="${esc(g.url + 'media/?size=m')}"` : ''}></div>`; };
+  if (set.vr === 'g') out += `<div class="grid rg">${items.slice(0, 300).map(it => `<div class="rt" data-id="${it.id}" data-a="play">${thumb(it)}<button class="eb" data-a="edit">✏️</button><small>${it.note ? esc(it.note) : (it.author ? '@' + esc(it.author) : 'ללא תיאור')}</small></div>`).join('')}</div>`;
+  else if (set.vr === 'l') out += `<div class="lst">${items.slice(0, 300).map(it => `<div class="rr" data-id="${it.id}" data-a="play">${thumb(it)}<div class="ct"><b>${it.note ? esc(it.note) : 'ללא תיאור'}</b><small>${it.author ? '@' + esc(it.author) + ' · ' : ''}${esc(it.folders.map(leaf).join(', '))}</small></div><button class="btn sm" data-a="edit">✏️</button><button class="btn sm ${S.arm === it.id ? 'red' : ''}" data-a="del">${S.arm === it.id ? 'למחוק?' : '🗑️'}</button></div>`).join('')}</div>`;
+  else   out += items.slice(0, 300).map(it => {
     const open = S.open.has(it.id), ig = parseIG(it.url);
     return `<div class="card" data-id="${it.id}">
       <div class="chead"><button class="play" data-a="play">▶</button>
@@ -511,12 +531,23 @@ $('#list').onclick = e => {
   const tl = e.target.closest('.tile'); if (tl) { S.path = tl.dataset.f; render(); scrollTo(0, 0); return; }
   if (e.target.id === 'goSort') return startSort();
   if (e.target.id === 'goExp') return expandQuery(S.q.trim().toLowerCase());
-  const card = e.target.closest('.card'); const a = e.target.closest('[data-a]'); if (!card || !a) return;
+  const vt = e.target.closest('[data-vt]'); if (vt) { set[vt.dataset.vt] = set[vt.dataset.vt] === 'g' ? 'l' : 'g'; saveSet(); render(); return; }
+  if (e.target.closest('[data-ren]') && S.path) return renameCur();
+  const card = e.target.closest('.card,.rt,.rr'); const a = e.target.closest('[data-a]'); if (!card || !a) return;
   const it = db.items.find(i => i.id === card.dataset.id);
   if (a.dataset.a === 'play') openViewer(it);
   if (a.dataset.a === 'edit') openSheet(it);
   if (a.dataset.a === 'del') { if (S.arm === it.id) { db.items = db.items.filter(i => i !== it); VEC.delete(it.id); idbDel(it.id); S.arm = null; save(); logEv('data', 'ריל נמחק'); toast('נמחק'); } else S.arm = it.id; render(); }
 };
+function renameCur() {
+  const old = S.path, par = old.split(SEP).slice(0, -1).join(SEP), ov = mk();
+  ov.innerHTML = `<div class="sheet"><h2>שינוי שם תיקייה</h2><input class="f" id="rn" value="${esc(leaf(old))}"><div class="row"><button class="btn pri sp" id="ok">שמור</button><button class="btn sm" id="cn">ביטול</button></div></div>`;
+  ov.querySelector('#cn').onclick = () => ov.remove();
+  ov.querySelector('#ok').onclick = () => { const nm = ov.querySelector('#rn').value.replace(/\//g, '-').trim(), nw = par ? par + SEP + nm : nm; if (!nm || nw === old || old === DEF) return ov.remove();
+    for (const k of Object.keys(COV)) if (k === old || k.startsWith(old + SEP)) { COV[nw + k.slice(old.length)] = COV[k]; delete COV[k]; }
+    try { localStorage.setItem('reelsvault.covers', JSON.stringify(COV)); } catch (e) {}
+    remap(old, nw); save(); S.path = nw; ov.remove(); render(); toast('השם עודכן'); };
+}
 function startSort() { S.skip.clear(); const nx = unsorted()[0]; if (nx) openSheet(nx, null, { sort: true }); else toast('אין רילס שממתינים למיון'); }
 
 // ---------- menu ----------
@@ -628,7 +659,7 @@ $('#file').onchange = async e => {
 
 // ================= settings / log =================
 const SKEY = 'reelsvault.settings', LKEY = 'reelsvault.log';
-let set = { smart: false, sens: 0.82, key: '', model: 'gemini-2.5-flash', cap: 50, auto: false, usage: { d: '', calls: 0, tokens: 0 }, life: { calls: 0, tokens: 0 } };
+let set = { vf: 'g', vr: 'g', smart: false, sens: 0.82, key: '', model: 'gemini-2.5-flash', cap: 50, auto: false, usage: { d: '', calls: 0, tokens: 0 }, life: { calls: 0, tokens: 0 } };
 let LOG = [];
 function loadSet() { try { Object.assign(set, JSON.parse(localStorage.getItem(SKEY)) || {}); } catch (e) {} try { LOG = JSON.parse(localStorage.getItem(LKEY)) || []; } catch (e) {} }
 function saveSet() { try { localStorage.setItem(SKEY, JSON.stringify(set)); } catch (e) {} }
