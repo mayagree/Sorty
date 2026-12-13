@@ -157,7 +157,7 @@ nav button.cur{color:var(--acc)}
 /* gallery */
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px}
 .tile{display:grid;gap:3px;cursor:pointer;min-width:0}
-.tile .cv{position:relative;aspect-ratio:1;border-radius:14px;background:linear-gradient(145deg,#ffffffcc,#ffffff55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffffaa;box-shadow:0 2px 10px #0000000f;background-size:cover;background-position:center;display:grid;place-items:center;font-size:30px;font-weight:800;color:#1a1a1acc}
+.tile .cv{position:relative;aspect-ratio:1;border-radius:14px;background:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffffaa;box-shadow:0 2px 10px #0000000f;background-size:cover;background-position:center;display:grid;place-items:center;font-size:30px;font-weight:800;color:#1a1a1acc}
 .tile b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile small{font-size:11px;color:var(--mu);margin-top:-3px}
 .cvb{position:absolute;bottom:5px;inset-inline-end:5px;width:24px;height:24px;border-radius:50%;background:#ffffffd0;font-size:11px;display:grid;place-items:center;opacity:.8}
@@ -289,10 +289,9 @@ function render() {
   let out = (un && !S.q && !S.path) ? `<div class="banner"><span>${un} רילס ממתינים למיון</span><button class="btn pri" id="goSort">מיון מהיר</button></div>` : '';
   if (!S.q.trim()) {
     const ks = kids(S.path);
-    if (ks.length) out += `<div class="grid">${ks.map(f => { const c = COV[f]; const last = c ? [] : db.items.filter(i => inSub(i, f)).sort((a, b) => b.date - a.date).slice(0, 4);
-      const cells = [0, 1, 2, 3].map(n => { const it = last[n], ig = it && parseIG(it.url); return `<span class="mc">${ig ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${ig.url}media/?size=m" onerror="tileFail(this)">` : ''}</span>`; }).join('');
-      return `<div class="tile" data-f="${esc(f)}"><div class="cv ${c ? '' : 'mos'}" ${c ? `style="background-image:url(${c})"` : `style="background:hsl(${hue(f)},32%,92%)"`}>${c ? '' : cells}</div><b>${esc(leaf(f))}</b><small>${count(f)}</small></div>`; }).join('')}</div>`;
-    if (!S.path) { if (!db.items.length) out += `<div class="empty-state"><div>עדיין אין כאן רילס. שתפי ריל מאינסטגרם, לחצי +, או ייבאי דרך ⋯</div></div>`; $('#list').innerHTML = out; return; }
+    if (ks.length) out += `<div class="grid">${ks.map(f => { const c = COV[f]; const last = c ? [] : db.items.filter(i => inSub(i, f)).sort((a, b) => b.date - a.date).slice(0, 4).map(i => parseIG(i.url)).filter(Boolean).map(g => g.url + 'media/?size=m');
+      return `<div class="tile" data-f="${esc(f)}"><div class="cv" ${c ? `style="background-image:url(${c})"` : `style="background-color:hsl(${hue(f)},32%,84%)" data-try="${esc(last.join('|'))}"`}></div><b>${esc(leaf(f))}</b><small>${count(f)}</small></div>`; }).join('')}</div>`;
+    if (!S.path) { if (!db.items.length) out += `<div class="empty-state"><div>עדיין אין כאן רילס. שתפי ריל מאינסטגרם או ייבאי דרך ⋯</div></div>`; $('#list').innerHTML = out; observeCovers(); return; }
     if (ks.length && items.length) out += `<small class="mu sec">כל הרילס בתיקייה</small>`;
   }
   if (!items.length) {
@@ -316,7 +315,7 @@ function render() {
   if (S.q.trim() && S.exp && S.exp.q === S.q.trim().toLowerCase()) out += `<small class="mu" style="text-align:center">הורחב עם ג׳מיני: ${esc(S.exp.terms.join(', '))}</small>`;
   else if (S.q.trim().length > 1 && items.length < 6 && set.key) out += `<button class="btn" id="goExp" style="justify-self:center">מעט תוצאות? הרחבי חיפוש עם ג׳מיני</button>`;
   if (items.length > 300) out += `<div class="empty-state">מוצגים 300 מתוך ${items.length}. צמצמי בחיפוש או בתיקייה.</div>`;
-  $('#list').innerHTML = out;
+  $('#list').innerHTML = out; observeCovers();
 }
 
 // ---------- add / edit / sort sheet ----------
@@ -447,8 +446,12 @@ $('#q').oninput = e => { S.q = e.target.value; S.exp = S.exp && S.exp.q === S.q.
 $('#nHome').onclick = () => { S.path = null; S.q = ''; $('#q').value = ''; render(); scrollTo({ top: 0, behavior: 'smooth' }); };
 $('#chips').onclick = e => { const b = e.target.closest('.chip'); if (b) { S.path = b.dataset.f || null; render(); } };
 const hue = f => { let h = 0; for (const c of f) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
-const tint = f => `background:hsl(${hue(f)},32%,84%);color:hsl(${hue(f)},30%,30%)`;
-function tileFail(im) { const cv = im.closest('.cv'); im.remove(); if (cv && !cv.querySelector('img')) { const f = cv.closest('.tile').dataset.f; cv.classList.remove('mos'); cv.style.cssText += ';' + tint(f); cv.innerHTML = esc(leaf(f).trim().charAt(0)); } }
+const IO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { IO.unobserve(en.target); tryCover(en.target); } }), { rootMargin: '200px' }) : null;
+function tryCover(cv) {
+  const urls = (cv.dataset.try || '').split('|').filter(Boolean);
+  (function next() { const u = urls.shift(); if (!u) return; const im = new Image(); im.referrerPolicy = 'no-referrer'; im.onload = () => { if (im.naturalWidth > 20) { cv.style.backgroundImage = `url(${u})`; cv.classList.add('ph'); } else next(); }; im.onerror = next; im.src = u; })();
+}
+function observeCovers() { document.querySelectorAll('.cv[data-try]').forEach(cv => IO ? IO.observe(cv) : tryCover(cv)); }
 let lpT, lpDone = false;
 $('#list').addEventListener('pointerdown', e => { const t = e.target.closest('.tile'); lpDone = false; if (t) lpT = setTimeout(() => { lpDone = true; pickCover(t.dataset.f); }, 600); });
 ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach(ev => $('#list').addEventListener(ev, () => clearTimeout(lpT)));
