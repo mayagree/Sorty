@@ -78,6 +78,8 @@ textarea.f{resize:vertical;min-height:74px}
 .frow{padding:6px 0;border-bottom:1px solid var(--bd)}
 #toast{position:fixed;inset-inline:0;bottom:100px;margin:auto;width:max-content;max-width:90%;background:var(--ink);color:#fff;padding:11px 18px;border-radius:20px;z-index:30;opacity:0;transition:.25s;pointer-events:none}
 #toast.on{opacity:1}
+#toast.on:has(.ta){pointer-events:auto}
+.ta{margin-inline-start:14px;border:0;background:none;color:#fff;font-weight:700;text-decoration:underline;font-size:15px}
 pre.rep{background:var(--ac2);border-radius:14px;padding:10px;font-size:12px;white-space:pre-wrap;word-break:break-word;direction:ltr;text-align:left;max-height:45vh;overflow:auto}
 small.mu{color:var(--mu);font-size:12px;line-height:1.4}
 
@@ -262,7 +264,7 @@ function pickCover(f) {
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2400); }
+function toast(m, lb, fn) { const t = $('#toast'); t.textContent = m; if (lb) { const b = document.createElement('button'); b.className = 'ta'; b.textContent = lb; b.onclick = () => { t.classList.remove('on'); fn(); }; t.appendChild(b); } t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), lb ? 6000 : 2400); }
 function mk() { const ov = document.createElement('div'); ov.className = 'ov'; document.body.appendChild(ov); ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); }); return ov; }
 
 // ---------- folders (paths joined by " / ") ----------
@@ -458,6 +460,7 @@ function openSheet(item, prefillUrl, opts) {
     aib.disabled = false; aib.textContent = 'שפר עם ג׳מיני';
   };
   ov.querySelector('#sv').onclick = () => {
+    let newIt = null;
     const ig = parseIG(u.value);
     if (!ig) return toast('לינק אינסטגרם לא תקין');
     if (inp.value.trim()) addF(inp.value);
@@ -467,10 +470,11 @@ function openSheet(item, prefillUrl, opts) {
     else {
       const dup = db.items.find(i => codeOf(i) === ig.code);
       if (dup) { Object.assign(dup, { note: [dup.note, n.value.trim()].filter(Boolean).join(' · '), folders: [...new Set([...dup.folders.filter(f => f !== DEF || fl.includes(DEF)), ...fl])], sorted: true }); toast('הריל כבר קיים — עודכן'); }
-      else { db.items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), url: ig.url, note: n.value.trim(), folders: fl, date: Date.now(), sorted: true, th: PEND_TH || undefined }); PEND_TH = ''; toast('נשמר'); }
+      else { newIt = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), url: ig.url, note: n.value.trim(), folders: fl, date: Date.now(), sorted: true, th: PEND_TH || undefined }; db.items.push(newIt); PEND_TH = ''; }
     }
     save(); logEv('data', item ? 'ריל עודכן' : 'ריל נשמר'); queueIndex();
     if (opts.sort) next(); else { close(); render(); }
+    if (newIt) { const n2 = newIt; toast('נשמר', 'צפי', () => openViewer(n2)); }
   };
 }
 
