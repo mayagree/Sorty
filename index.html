@@ -470,6 +470,7 @@ $('#nMenu').onclick = () => {
 // ---------- import ----------
 function shape(o, d) {
   d = d || 0;
+  if (Array.isArray(o) && o.length && o.every(x => x && typeof x === 'object' && typeof x.label === 'string')) return `[${o.length}] labels{` + o.slice(0, 12).map(x => x.label.slice(0, 30) + ': ' + shape(Object.fromEntries(Object.entries(x).filter(([k]) => k !== 'label')), d + 1)).join(' | ') + '}';
   if (Array.isArray(o)) return `[${o.length}]` + (o.length && d < 6 ? ' ' + shape(o[0], d + 1) : '');
   if (o && typeof o === 'object') return d > 6 ? '{…}' : '{' + Object.keys(o).slice(0, 8).map(k => k + ': ' + shape(o[k], d + 1)).join(', ') + '}';
   if (typeof o === 'string') return RX.test(o) ? '"<IG link>"' : `"str(${o.length})"`;
@@ -480,6 +481,7 @@ function nameOf(e) {
   const gen = /^(collections?|saved|name|שם)$/i;
   const m = e.string_map_data;
   if (m && typeof m === 'object') for (const k of Object.keys(m)) { const v = m[k]; if (v && typeof v.value === 'string' && v.value.trim() && !/saved on/i.test(k)) return v.value.trim(); }
+  if (Array.isArray(e.label_values)) for (const x of e.label_values) if (x && typeof x.label === 'string' && /^(name|שם)$/i.test(x.label.trim()) && typeof x.value === 'string' && x.value.trim()) return x.value.trim();
   if (typeof e.title === 'string' && e.title.trim() && !gen.test(e.title.trim())) return e.title.trim();
   if (typeof e.name === 'string' && e.name.trim()) return e.name.trim();
   return '';
@@ -491,6 +493,7 @@ function linksIn(o, out, ts) {
   else if (typeof o === 'string' && RX.test(o)) out.push([o, ts]);
   return out;
 }
+let COLLMODE = false;
 function walk(o, coll, res) {
   if (Array.isArray(o)) {
     let cur = coll;
@@ -498,7 +501,7 @@ function walk(o, coll, res) {
       if (e && typeof e === 'object' && !Array.isArray(e)) {
         const L = linksIn(e), nm = nameOf(e);
         if (!L.length) { if (nm && o.length > 1) cur = nm; else walk(e, cur, res); continue; }
-        if (nm && L.length >= 2) { L.forEach(([u, ts]) => res.push({ u, ts, coll: nm })); continue; }
+        if (nm && (L.length >= 2 || COLLMODE)) { L.forEach(([u, ts]) => res.push({ u, ts, coll: nm })); continue; }
         L.forEach(([u, ts]) => res.push({ u, ts, coll: cur, author: L.length === 1 && nm && !cur ? nm : (nm && L.length === 1 ? nm : '') }));
       } else walk(e, cur, res);
     }
@@ -517,7 +520,7 @@ $('#file').onchange = async e => {
         j.items.forEach(i => { if (!have.has(i.id)) { db.items.push(i); n++; } });
         j.folders.forEach(ensure); rep.push(`גיבוי של האפליקציה: שוחזרו ${n} פריטים`); continue;
       }
-      const res = []; walk(j, null, res);
+      const res = []; COLLMODE = /collection/i.test(f.name); walk(j, null, res); COLLMODE = false;
       const byCode = new Map(db.items.map(i => [codeOf(i), i])); let added = 0, merged = 0; const colls = {}, uniq = new Set(); let noColl = 0;
       for (const r of res) {
         const ig = parseIG(r.u); if (!ig) continue; uniq.add(ig.code);
@@ -525,7 +528,7 @@ $('#file').onchange = async e => {
         let it = byCode.get(ig.code);
         if (!it) { it = { id: 'i' + ig.code, url: ig.url, note: '', folders: [], date: r.ts ? r.ts * 1000 : Date.now(), sorted: false }; db.items.push(it); byCode.set(ig.code, it); added++; } else merged++;
         if (r.author && !it.author) it.author = r.author;
-        if (cn) { ensure(cn); if (!it.folders.includes(cn)) it.folders.push(cn); colls[cn] = (colls[cn] || 0) + 1; it.sorted = true; } else noColl++;
+        if (cn) { ensure(cn); if (!it.folders.includes(cn)) { it.folders.push(cn); colls[cn] = (colls[cn] || 0) + 1; } it.sorted = true; } else noColl++;
       }
       db.items.forEach(i => { if (!i.folders.length) i.folders = [DEF]; else if (i.folders.length > 1) i.folders = i.folders.filter(x => x !== DEF); });
       rep.push(`נמצאו ${res.length} לינקים (${uniq.size} ייחודיים). חדשים: ${added}, כבר קיימים/כפולים: ${merged}`);
