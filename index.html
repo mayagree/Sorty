@@ -213,11 +213,15 @@ nav #nAdd{width:42px;height:42px;font-size:22px}
 body{padding-bottom:96px}
 /* viewer fullscreen */
 .viewer{display:block;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
-.vf{position:relative;height:100vh;height:100dvh;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box;touch-action:pan-y}
-.vw{position:relative;width:min(100%,430px);aspect-ratio:1/1.26;max-height:calc(100dvh - 130px);overflow:hidden;background:#000}
+.vf{position:relative;height:auto;display:block;padding:0;overflow:visible}
+.vw{position:relative;width:min(100%,520px);margin:0 auto;aspect-ratio:1/1.26;max-height:none;overflow:hidden;background:#000;margin-top:env(safe-area-inset-top)}
 .vw iframe{display:block;width:100%;height:calc(100% + 330px);margin-top:-52px;border:0;background:#000}
-.vh{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border:0;background:#ffffff26;color:#fff;border-radius:20px;padding:9px 18px;font-size:14px;backdrop-filter:blur(10px)}
-.viewer .vs{max-height:none;min-height:70vh;border-radius:26px 26px 0 0}
+.viewer .vs{max-height:none;min-height:0;border-radius:22px 22px 0 0;margin-top:-18px;position:relative;padding:14px 14px calc(18px + env(safe-area-inset-bottom));gap:8px}
+.viewer .vs .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.viewer .vs .tag{display:inline-block;width:auto;height:auto;padding:3px 10px;font-size:12px;border-radius:12px}
+.viewer .vs .row{gap:6px;flex-wrap:wrap}
+.viewer .vs .btn.sm{padding:6px 12px;font-size:13px}
+.viewer .vs .btn.pri{padding:10px!important;font-size:14px}
 </style>
 </head>
 <body>
@@ -484,7 +488,7 @@ function openViewer(it) {
   const ig = parseIG(it.url); if (!ig) return;
   const v = document.createElement('div'); v.className = 'viewer';
   v.innerHTML = `<button class="vb" id="vx">${IC.x}</button>
-    <div class="vf"><div class="vw"><iframe src="${esc(ig.embed)}" allowfullscreen allow="encrypted-media; autoplay; fullscreen"></iframe></div><button class="vh" id="vdn">${IC.down.replace('M12 4v12M7 11l5 5 5-5M5 20h14','M6 9l6 6 6-6')} פרטים</button></div>
+    <div class="vf"><div class="vw"><iframe src="${esc(ig.embed)}" allowfullscreen allow="encrypted-media; autoplay; fullscreen"></iframe></div></div>
     <div class="vs"><div class="note ${it.note ? '' : 'empty'}">${it.note ? esc(it.note) : 'ללא תיאור'}</div>${it.author ? `<div class="auth">@${esc(it.author)}</div>` : ''}
       <div class="tags" style="margin:0">${it.folders.map(f => `<span class="tag">${esc(f)}</span>`).join('')}</div>${it.aiSummary ? `<small class="mu">${esc(it.aiSummary)}</small>` : ''}${(it.aiTags || []).length ? `<small class="mu">${it.aiTags.map(t => '#' + esc(t)).join(' ')}</small>` : ''}
       <div class="row"><button class="btn sm" id="vc">${IC.film} תמונת שער</button><button class="btn sm" id="ve">${IC.edit} עריכה</button><button class="btn sm" id="vd">${IC.trash} מחיקה</button></div>
@@ -492,7 +496,6 @@ function openViewer(it) {
       <small class="mu">לא נטען? ריל פרטי או שנמחק, או שנדרשת התחברות. פתחי באינסטגרם.</small></div>`;
   document.body.appendChild(v);
   v.querySelector('#vx').onclick = () => v.remove();
-  v.querySelector('#vdn').onclick = () => v.scrollTo({ top: v.querySelector('.vs').offsetTop, behavior: 'smooth' });
   v.querySelector('#vc').onclick = () => pickReelCover(it, () => render());
   v.querySelector('#ve').onclick = () => { v.remove(); openSheet(it); };
   v.querySelector('#vd').onclick = e => { const b = e.currentTarget; if (!b.dataset.arm) { b.dataset.arm = 1; b.classList.add('red'); b.innerHTML = 'למחוק? לחצי שוב'; return; }
