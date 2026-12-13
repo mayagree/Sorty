@@ -290,7 +290,7 @@ function render() {
   if (!S.q.trim()) {
     const ks = kids(S.path);
     if (ks.length) out += `<div class="grid">${ks.map(f => { const c = COV[f]; const last = c ? [] : db.items.filter(i => inSub(i, f)).sort((a, b) => b.date - a.date).slice(0, 4).map(i => parseIG(i.url)).filter(Boolean).map(g => g.url + 'media/?size=m');
-      return `<div class="tile" data-f="${esc(f)}"><div class="cv" ${c ? `style="background-image:url(${c})"` : `style="background-color:${pal(f)}" data-try="${esc(last.join('|'))}"`}></div><b>${esc(leaf(f))}</b><small>${count(f)}</small></div>`; }).join('')}</div>`;
+      return `<div class="tile" data-f="${esc(f)}"><div class="cv" ${c ? `style="background-image:url(${c})"` : `style="${mesh(f)}" data-try="${esc(last.join('|'))}"`}></div><b>${esc(leaf(f))}</b><small>${count(f)}</small></div>`; }).join('')}</div>`;
     if (!S.path) { if (!db.items.length) out += `<div class="empty-state"><div>עדיין אין כאן רילס. שתפי ריל מאינסטגרם או ייבאי דרך ⋯</div></div>`; $('#list').innerHTML = out; observeCovers(); return; }
     if (ks.length && items.length) out += `<small class="mu sec">כל הרילס בתיקייה</small>`;
   }
@@ -448,6 +448,10 @@ $('#chips').onclick = e => { const b = e.target.closest('.chip'); if (b) { S.pat
 const PAL = ['#5b1f2b','#1f3d33','#23394d','#4a2c45','#6b3a24','#3b4a2e','#2d2f45','#6a5230','#1d4a4f','#4a2a2a','#3a3a3a','#52304a'];
 const hue = f => { let h = 0; for (const c of f) h = (h * 31 + c.charCodeAt(0)) % 997; return h; };
 const pal = f => PAL[hue(f) % PAL.length];
+function mesh(f) {
+  const h = hue(f), r = k => (h * (k * 7 + 3) + k * 131) % 100, c = k => PAL[(h + k * 5) % PAL.length];
+  return `background-color:${pal(f)};background-image:radial-gradient(circle at ${r(1)}% ${r(2)}%,${c(1)} 0,transparent 62%),radial-gradient(circle at ${r(3)}% ${r(4)}%,${c(2)} 0,transparent 58%),radial-gradient(circle at ${r(5)}% ${r(6)}%,${c(3)}cc 0,transparent 55%)`;
+}
 const IO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { IO.unobserve(en.target); tryCover(en.target); } }), { rootMargin: '200px' }) : null;
 function tryCover(cv) {
   const urls = (cv.dataset.try || '').split('|').filter(Boolean);
