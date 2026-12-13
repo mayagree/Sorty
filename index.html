@@ -415,7 +415,14 @@ function openFolders() {
       ${fs.map(f => edit === f
         ? `<div class="row frow"><input class="f sp" id="ei" value="${esc(f)}"><button class="btn pri" data-s="${esc(f)}">שמור</button></div>`
         : `<div class="row frow" style="padding-inline-start:${depth(f) * 18}px"><span class="sp">${esc(leaf(f))} <small class="mu">(${count(f)})</small></span>${f === DEF ? '' : `<button class="btn sm" data-e="${esc(f)}">✏️</button><button class="btn sm ${arm === f ? 'red' : ''}" data-d="${esc(f)}">${arm === f ? 'למחוק?' : '🗑️'}</button>`}</div>`).join('')}
-      <div class="row"><input class="f sp" id="nf" placeholder="תיקייה חדשה (אפשר: הורה / ילד)"><button class="btn pri" id="add">הוסף</button></div></div>`;
+      <div class="row"><input class="f sp" id="nf" placeholder="תיקייה חדשה (אפשר: הורה / ילד)"><button class="btn pri" id="add">הוסף</button></div>
+      <div class="row"><button class="btn" id="cpl">העתק רשימת תיקיות</button><button class="btn" id="mp">הדבק מיפוי</button></div></div>`;
+    ov.querySelector('#cpl').onclick = () => { const t = db.folders.filter(f => f !== DEF).map(f => f + ': ' + count(f)).join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('הועתק'), () => toast('לא הצלחתי להעתיק')); } catch (e) { toast('לא הצלחתי להעתיק'); } };
+    ov.querySelector('#mp').onclick = () => {
+      const o2 = mk(); o2.innerHTML = `<div class="sheet"><h2>מיפוי תיקיות</h2><small class="mu">שורה לכל תיקייה: שם ישן &gt; שם חדש (אפשר נתיב: מתכונים / פסטות). שורות בלי &gt; מתעלמים מהן.</small><textarea class="f" id="mt" rows="10" dir="auto"></textarea><div class="row"><button class="btn pri sp" id="ap">החל</button><button class="btn sm" id="cn">סגור</button></div></div>`;
+      o2.querySelector('#cn').onclick = () => o2.remove();
+      o2.querySelector('#ap').onclick = () => { let n = 0, miss = 0; o2.querySelector('#mt').value.split('\n').forEach(l => { const i = l.indexOf('>'); if (i < 1) return; const a = norm(l.slice(0, i)), b = norm(l.slice(i + 1)); if (!a || !b || a === b) return; if (!db.folders.includes(a)) { miss++; return; } if (b.startsWith(a + SEP)) return; remap(a, b); n++; }); save(); o2.remove(); draw(); toast(`הוחלו ${n}` + (miss ? `, לא נמצאו ${miss}` : '')); };
+    };
     ov.querySelector('#x').onclick = () => { ov.remove(); render(); };
     ov.querySelector('#add').onclick = () => { const v = norm(ov.querySelector('#nf').value); if (v) { ensure(v); save(); draw(); } };
     ov.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { edit = b.dataset.e; draw(); });
