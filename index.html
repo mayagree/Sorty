@@ -488,7 +488,7 @@ function openFolders() {
 $('#q').oninput = e => { S.q = e.target.value; S.exp = S.exp && S.exp.q === S.q.trim().toLowerCase() ? S.exp : null; render(); scheduleSem(); };
 $('#nHome').onclick = () => { S.path = null; S.q = ''; $('#q').value = ''; render(); scrollTo({ top: 0, behavior: 'smooth' }); };
 $('#chips').onclick = e => { const b = e.target.closest('.chip'); if (b) { S.path = b.dataset.f || null; render(); } };
-const PAL = ['#a8475a','#3f8f6b','#3f7ea6','#8a5a9e','#c0653d','#7c9a3d','#5b66b8','#c79a3a','#2f9aa0','#b9566f','#6f8f9a','#9a6fb0'];
+const PAL = ['#5b1f2b','#1f3d33','#23394d','#4a2c45','#6b3a24','#3b4a2e','#2d2f45','#6a5230','#1d4a4f','#4a2a2a','#3a3a3a','#52304a'];
 const hue = f => { let h = 0; for (const c of f) h = (h * 31 + c.charCodeAt(0)) % 997; return h; };
 const pal = f => PAL[hue(f) % PAL.length];
 function mesh(f) {
