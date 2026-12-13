@@ -579,14 +579,16 @@ function mesh(f) {
   return `background-color:${pal(f)};background-image:radial-gradient(circle at ${r(1)}% ${r(2)}%,${c(1)} 0,transparent 62%),radial-gradient(circle at ${r(3)}% ${r(4)}%,${c(2)} 0,transparent 58%),radial-gradient(circle at ${r(5)}% ${r(6)}%,${c(3)}cc 0,transparent 55%)`;
 }
 const IO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { IO.unobserve(en.target); tryCover(en.target); } }), { rootMargin: '200px' }) : null;
-const PV = { ok: 0, fail: 0, q: [], run: 0, t: null };
-function pvDone() { clearTimeout(PV.t); PV.t = setTimeout(() => logEv('preview', `תצוגות מקדימות: נטענו ${PV.ok}, נכשלו ${PV.fail}`), 4000); }
+const PV = { ok: 0, fail: 0, skip: 0, q: [], run: 0, t: null }; let PM = {}; try { PM = JSON.parse(localStorage.getItem('sorty.pv')) || {}; } catch (e) {}
+const pvSave = () => { try { localStorage.setItem('sorty.pv', JSON.stringify(PM)); } catch (e) {} };
+function pvDone() { clearTimeout(PV.t); pvSave(); PV.t = setTimeout(() => logEv('preview', `תצוגות מקדימות: נטענו ${PV.ok}, נכשלו ${PV.fail}, דולגו (כשל ב-12 שעות האחרונות) ${PV.skip}`), 4000); }
 function tryCover(cv) { PV.q.push(cv); pump(); }
-function pump() { while (PV.run < 3 && PV.q.length) { const cv = PV.q.shift(); PV.run++; load1(cv, () => { PV.run--; pump(); }); } }
+function pump() { if (PV.run >= 2 || !PV.q.length) return; const cv = PV.q.shift(); PV.run++; load1(cv, () => { setTimeout(() => { PV.run--; pump(); }, 250); }); if (PV.run < 2) pump(); }
+const pvKey = u => (u.match(/\/(?:reel|reels|p|tv)\/([\w-]+)/) || [])[1] || u;
 function load1(cv, fin) {
-  const base = (cv.dataset.try || '').split('|').filter(Boolean), urls = []; base.forEach(u => { urls.push([u, 'no-referrer']); if (/media\/\?size=m/.test(u)) { urls.push([u.replace('size=m', 'size=l'), 'no-referrer']); urls.push([u, 'origin']); } });
-  (function next() { const e = urls.shift(); if (!e) { PV.fail++; pvDone(); return fin(); } const im = new Image(); im.referrerPolicy = e[1]; const to = setTimeout(() => { im.onload = im.onerror = null; next(); }, 8000);
-    im.onload = () => { clearTimeout(to); if (im.naturalWidth > 20) { cv.style.backgroundImage = `url(${e[0]})`; cv.classList.add('ph'); PV.ok++; pvDone(); fin(); } else next(); }; im.onerror = () => { clearTimeout(to); next(); }; im.src = e[0]; })();
+  const base = (cv.dataset.try || '').split('|').filter(Boolean), urls = [], keys = []; base.forEach(u => { const k = pvKey(u), m = PM[k]; if (m && m.f && Date.now() - m.f < 432e5) { PV.skip++; return; } keys.push(k); urls.push([u, 'no-referrer', k]); if (/media\/\?size=m/.test(u)) { urls.push([u.replace('size=m', 'size=l'), 'no-referrer', k]); urls.push([u, 'origin', k]); } });
+  (function next() { const e = urls.shift(); if (!e) { if (keys.length) { PV.fail++; keys.forEach(k => PM[k] = { f: Date.now() }); } pvDone(); return fin(); } const im = new Image(); im.referrerPolicy = e[1]; const to = setTimeout(() => { im.onload = im.onerror = null; next(); }, 8000);
+    im.onload = () => { clearTimeout(to); if (im.naturalWidth > 20) { cv.style.backgroundImage = `url(${e[0]})`; cv.classList.add('ph'); PV.ok++; delete PM[e[2]]; pvDone(); fin(); } else next(); }; im.onerror = () => { clearTimeout(to); next(); }; im.src = e[0]; })();
 }
 function observeCovers() { document.querySelectorAll('.cv[data-try]').forEach(cv => IO ? IO.observe(cv) : tryCover(cv)); }
 let lpT, lpDone = false;
@@ -859,7 +861,7 @@ function refreshAdmin() { if (ADM.draw && ADM.tab !== 'set') ADM.draw(); }
 function openAdmin() {
   const pg = document.createElement('div'); pg.className = 'page'; document.body.appendChild(pg); pushLayer(pg);
   try { navigator.storage.estimate().then(e => { ADM.est = `${(e.usage / 1048576).toFixed(1)} MB`; refreshAdmin(); }); } catch (e) {}
-  const KL = { gemini: "ג׳מיני", local: 'מקומי', search: 'חיפוש', data: 'נתונים', error: 'שגיאה' };
+  const KL = { gemini: "ג׳מיני", local: 'מקומי', search: 'חיפוש', data: 'נתונים', error: 'שגיאה', share: 'שיתוף', preview: 'תצוגה' };
   const tm = t => new Date(t).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const st = (a, b) => `<div class="stat"><small>${a}</small><b>${b}</b></div>`;
   function draw() {
