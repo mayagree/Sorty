@@ -905,7 +905,8 @@ function openAdmin() {
         <label class="trow"><input type="checkbox" id="s1" ${set.smart ? 'checked' : ''}> הפעלה. בפעם הראשונה יורד מודל של כ-100MB, ואז הכול עובד אצלך במכשיר.</label>
         <div><label>רגישות: ${set.sens.toFixed(2)} (גבוה = פחות תוצאות, מדויקות יותר)</label><input type="range" id="s2" min="0.70" max="0.92" step="0.01" value="${set.sens}" style="width:100%"></div></div>
       <div class="card" style="display:grid;gap:10px"><b>תמונות מקדימות (Meta)</b>
-        <div><label>APP_ID|APP_SECRET (נשמר רק במכשיר הזה)</label><input class="f" type="password" id="mk" dir="ltr" value="${esc(set.meta)}" placeholder="123456789|abcdef…" autocomplete="off"></div>
+        <div><label>App ID</label><input class="f" id="mk1" dir="ltr" value="${esc((set.meta || '').split('|')[0])}" placeholder="123456789012345" autocomplete="off"></div>
+        <div><label>App Secret (נשמר רק במכשיר הזה)</label><input class="f" type="password" id="mk2" dir="ltr" value="${esc((set.meta || '').split('|')[1] || '')}" autocomplete="off"></div>
         <div class="row"><button class="btn pri sp" id="mks">שמור ובדוק</button><button class="btn" id="mkc">מחק</button></div>
         <small class="mu">${ADM.mk ? esc(ADM.mk) : 'בלי מפתח: נטענות רק התמונות שאינסטגרם מרשה. עם מפתח של Meta: שיטה רשמית.'}</small></div>
       <div class="card" style="display:grid;gap:10px"><b>ג׳מיני (רק כשצריך)</b>
@@ -936,7 +937,7 @@ function openAdmin() {
     } else if (ADM.tab === 'set') {
       $$('#s1').onchange = e => { set.smart = e.target.checked; saveSet(); logEv('local', set.smart ? 'חיפוש חכם הופעל' : 'חיפוש חכם כובה'); if (set.smart) { loadVec(); } S.sem = null; };
       $$('#s2').oninput = e => { set.sens = +e.target.value; saveSet(); e.target.previousElementSibling.textContent = `רגישות: ${set.sens.toFixed(2)} (גבוה = פחות תוצאות, מדויקות יותר)`; };
-      $$('#mks').onclick = async () => { set.meta = $$('#mk').value.trim(); saveSet(); MC = {}; localStorage.removeItem('sorty.meta'); const it = db.items.find(i => parseIG(i.url)); if (!set.meta || !it) { ADM.mk = 'נשמר'; return draw(); } ADM.mk = 'בודק…'; draw(); const g = parseIG(it.url); try { const u = await metaThumb(/\/(reel|p|tv)\//.exec(g.url)[1], g.code, true); ADM.mk = (await imgOk(u)) ? 'עובד! התמונות ייטענו בגלילה.' : 'המפתח התקבל אבל התמונה לא נטענה.'; } catch (e) { ADM.mk = 'שגיאה: ' + e.message; } draw(); };
+      $$('#mks').onclick = async () => { set.meta = $$('#mk1').value.trim().replace(/\|.*/, '') + '|' + $$('#mk2').value.trim(); if (set.meta === '|') set.meta = ''; saveSet(); MC = {}; localStorage.removeItem('sorty.meta'); const it = db.items.find(i => parseIG(i.url)); if (!set.meta || !it) { ADM.mk = 'נשמר'; return draw(); } ADM.mk = 'בודק…'; draw(); const g = parseIG(it.url); try { const u = await metaThumb(/\/(reel|p|tv)\//.exec(g.url)[1], g.code, true); ADM.mk = (await imgOk(u)) ? 'עובד! התמונות ייטענו בגלילה.' : 'המפתח התקבל אבל התמונה לא נטענה.'; } catch (e) { ADM.mk = 'שגיאה: ' + e.message; } draw(); };
       $$('#mkc').onclick = () => { set.meta = ''; saveSet(); ADM.mk = 'נמחק'; draw(); };
       $$('#gs').onclick = () => { set.key = $$('#g1').value.trim(); set.model = $$('#g2').value.trim() || 'gemini-2.5-flash'; set.cap = Math.max(1, +$$('#g3').value || 50); set.auto = $$('#g4').checked; saveSet(); logEv('data', 'הגדרות ג׳מיני נשמרו' + (set.key ? '' : ' (בלי מפתח)')); toast('נשמר'); };
       $$('#gc').onclick = () => { set.key = ''; saveSet(); logEv('data', 'מפתח ג׳מיני נמחק'); draw(); };
