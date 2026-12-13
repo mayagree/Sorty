@@ -217,8 +217,8 @@ body{padding-bottom:96px}
 </header>
 <main id="list"></main>
 <nav>
-  <button id="nHome" class="cur"><span>⌂</span></button>
-  <button id="nMenu"><span>⋯</span></button>
+  <button id="nHome" class="cur"><span><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></span></button>
+  <button id="nMenu"><span><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></span></button>
 </nav>
 <div id="toast"></div>
 <input type="file" id="file" accept=".json,application/json" multiple hidden>
@@ -226,6 +226,7 @@ body{padding-bottom:96px}
 <script>
 const KEY = 'reelsvault.v1', DEF = 'למיון', SEP = ' / ';
 let db = { items: [], folders: [DEF] };
+const IC = {edit: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',trash: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',grid: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',list: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',play: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>',x: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M6 6l12 12M18 6L6 18"/></svg>',ext: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M7 17L17 7M9 7h8v8"/></svg>',film: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 10h5M3 14h5M16 10h5M16 14h5"/></svg>',folder: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>',up: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>',down: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>',back: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'};
 const S = { q: '', path: null, open: new Set(), arm: null, skip: new Set(), sem: null, exp: null, semSet: new Set(), aiSet: new Set() };
 
 // ---------- storage ----------
@@ -306,31 +307,31 @@ function render() {
   let out = (un && !S.q && !S.path) ? `<div class="banner"><span>${un} רילס ממתינים למיון</span><button class="btn pri" id="goSort">מיון מהיר</button></div>` : '';
   if (!S.q.trim()) {
     const ks = kids(S.path);
-    const tbar = (k, extra) => `<div class="tb"><span class="sp">${extra || ''}</span><button class="vt" data-vt="${k}" title="תצוגה">${set[k] === 'g' ? '☰' : '▦'}</button></div>`;
-    if (S.path || ks.length) out += tbar('vf', S.path ? `<button class="vt" data-ren="1">✏️ שם התיקייה</button>` : '');
+    const tbar = (k, extra) => `<div class="tb"><span class="sp">${extra || ''}</span><button class="vt" data-vt="${k}" title="תצוגה">${set[k] === 'g' ? IC.list : IC.grid}</button></div>`;
+    if (S.path || ks.length) out += tbar('vf', S.path ? `<button class="vt" data-ren="1">${IC.edit} שם התיקייה</button>` : '');
     if (ks.length) { const lst = set.vf === 'l'; out += `<div class="${lst ? 'lst' : 'grid'}">${ks.map(f => { const c = COV[f]; const last = c ? [] : db.items.filter(i => inSub(i, f)).sort((a, b) => b.date - a.date).slice(0, 4).map(i => parseIG(i.url)).filter(Boolean).map(g => g.url + 'media/?size=m');
       return `<div class="tile" data-f="${esc(f)}"><div class="cv" ${c ? `style="background-image:url(${c})"` : `style="${mesh(f)}" data-try="${esc(last.join('|'))}"`}></div><b>${esc(leaf(f))}</b><small>${count(f)}</small></div>`; }).join('')}</div>`; }
     if (!S.path) { if (!db.items.length) out += `<div class="empty-state"><div>עדיין אין כאן רילס. שתפי ריל מאינסטגרם או ייבאי דרך ⋯</div></div>`; $('#list').innerHTML = out; observeCovers(); return; }
-    if (items.length) out += `<div class="tb"><small class="mu sp">${ks.length ? 'כל הרילס בתיקייה' : ''}</small><button class="vt" data-vt="vr">${set.vr === 'g' ? '☰' : '▦'}</button></div>`;
+    if (items.length) out += `<div class="tb"><small class="mu sp">${ks.length ? 'כל הרילס בתיקייה' : ''}</small><button class="vt" data-vt="vr">${set.vr === 'g' ? IC.list : IC.grid}</button></div>`;
   }
   if (!items.length) {
-    out += `<div class="empty-state"><div style="font-size:40px">🎞️</div>
+    out += `<div class="empty-state"><div style="font-size:40px">${IC.film}</div>
       <div>${db.items.length ? 'לא נמצאו תוצאות' : 'עדיין אין כאן רילס. שתפי ריל מאינסטגרם, לחצי +, או ייבאי דרך ⋯'}</div>${S.q.trim().length > 1 && set.key && !(S.exp && S.exp.q === S.q.trim().toLowerCase()) ? '<button class="btn" id="goExp">הרחבי חיפוש עם ג׳מיני</button>' : ''}</div>`;
     $('#list').innerHTML = out; return;
   }
   const thumb = it => { const g = parseIG(it.url); return `<div class="cv" style="${mesh(it.folders[0] || '')}" ${g ? `data-try="${esc(g.url + 'media/?size=m')}"` : ''}></div>`; };
-  if (set.vr === 'g') out += `<div class="grid rg">${items.slice(0, 300).map(it => `<div class="rt" data-id="${it.id}" data-a="play">${thumb(it)}<button class="eb" data-a="edit">✏️</button><small>${it.note ? esc(it.note) : (it.author ? '@' + esc(it.author) : 'ללא תיאור')}</small></div>`).join('')}</div>`;
-  else if (set.vr === 'l') out += `<div class="lst">${items.slice(0, 300).map(it => `<div class="rr" data-id="${it.id}" data-a="play">${thumb(it)}<div class="ct"><b>${it.note ? esc(it.note) : 'ללא תיאור'}</b><small>${it.author ? '@' + esc(it.author) + ' · ' : ''}${esc(it.folders.map(leaf).join(', '))}</small></div><button class="btn sm" data-a="edit">✏️</button><button class="btn sm ${S.arm === it.id ? 'red' : ''}" data-a="del">${S.arm === it.id ? 'למחוק?' : '🗑️'}</button></div>`).join('')}</div>`;
+  if (set.vr === 'g') out += `<div class="grid rg">${items.slice(0, 300).map(it => `<div class="rt" data-id="${it.id}" data-a="play">${thumb(it)}<button class="eb" data-a="edit">${IC.edit}</button><small>${it.note ? esc(it.note) : (it.author ? '@' + esc(it.author) : 'ללא תיאור')}</small></div>`).join('')}</div>`;
+  else if (set.vr === 'l') out += `<div class="lst">${items.slice(0, 300).map(it => `<div class="rr" data-id="${it.id}" data-a="play">${thumb(it)}<div class="ct"><b>${it.note ? esc(it.note) : 'ללא תיאור'}</b><small>${it.author ? '@' + esc(it.author) + ' · ' : ''}${esc(it.folders.map(leaf).join(', '))}</small></div><button class="btn sm" data-a="edit">${IC.edit}</button><button class="btn sm ${S.arm === it.id ? 'red' : ''}" data-a="del">${S.arm === it.id ? 'למחוק?' : IC.trash}</button></div>`).join('')}</div>`;
   else   out += items.slice(0, 300).map(it => {
     const open = S.open.has(it.id), ig = parseIG(it.url);
     return `<div class="card" data-id="${it.id}">
-      <div class="chead"><button class="play" data-a="play">▶</button>
+      <div class="chead"><button class="play" data-a="play">${IC.play}</button>
         <div class="ct"><div class="note ${it.note ? '' : 'empty'}">${it.note ? esc(it.note) : 'ללא תיאור'}</div>${it.author ? `<div class="auth">@${esc(it.author)}</div>` : ''}</div></div>
       <div class="tags">${it.folders.map(f => `<span class="tag">${esc(f)}</span>`).join('')}</div>
       <div class="meta"><span>${fmtDate(it.date)}${S.semSet.has(it.id) ? ' · קרוב במשמעות' : ''}${S.aiSet.has(it.id) ? ' · הרחבת AI' : ''}</span><span class="sp"></span>
         <button class="btn sm" data-a="edit">עריכה</button>
         <button class="btn sm ${S.arm === it.id ? 'red' : ''}" data-a="del">${S.arm === it.id ? 'למחוק?' : 'מחיקה'}</button>
-        <a class="btn go" href="${esc(it.url)}" target="_blank" rel="noopener">באינסטגרם <i>↗</i></a></div>
+        <a class="btn go" href="${esc(it.url)}" target="_blank" rel="noopener">באינסטגרם <i>${IC.ext}</i></a></div>
       ${false ? `<div class="embed"><iframe src="${esc(ig.embed)}" loading="lazy" allowfullscreen allow="encrypted-media; autoplay; fullscreen"></iframe><small>לא נטען? ריל פרטי או שנמחק. פתחי באינסטגרם.</small></div>` : ''}
     </div>`;
   }).join('');
@@ -375,13 +376,13 @@ function openSheet(item, prefillUrl, opts) {
   const left = opts.sort ? unsorted().filter(i => !S.skip.has(i.id)).length : 0;
   const ig0 = item ? parseIG(item.url) : null;
   ov.innerHTML = `<div class="sheet">
-    <div class="row"><h2 class="sp">${opts.sort ? `מיון מהיר · נשארו ${left}` : item ? 'עריכת ריל' : 'שמירת ריל'}</h2><button class="btn sm" id="x">✕</button></div>
-    ${opts.sort && ig0 ? `<div class="embed"><iframe src="${esc(ig0.embed)}" allowfullscreen allow="encrypted-media; autoplay; fullscreen" style="height:380px"></iframe><a class="btn" href="${esc(item.url)}" target="_blank" rel="noopener">פתח באינסטגרם ↗</a></div>` : ''}
+    <div class="row"><h2 class="sp">${opts.sort ? `מיון מהיר · נשארו ${left}` : item ? 'עריכת ריל' : 'שמירת ריל'}</h2><button class="btn sm" id="x">${IC.x}</button></div>
+    ${opts.sort && ig0 ? `<div class="embed"><iframe src="${esc(ig0.embed)}" allowfullscreen allow="encrypted-media; autoplay; fullscreen" style="height:380px"></iframe><a class="btn" href="${esc(item.url)}" target="_blank" rel="noopener">פתח באינסטגרם ${IC.ext}</a></div>` : ''}
     <div ${opts.sort ? 'hidden' : ''}><label>לינק לריל</label><input class="f" id="u" dir="ltr" placeholder="https://www.instagram.com/reel/…"></div>
     <div><label>תיאור / מילות מפתח (אופציונלי)</label><textarea class="f" id="n" placeholder="למשל: חולצה מגניבה, תפירה קלה"></textarea></div>
     <div><label>תיקיות (אפשר כמה; לתת-תיקייה: הורה / ילד)</label>
       <div class="fbox" id="fb"></div><div class="ps" id="ps" hidden></div><div class="sug" id="sg"></div>
-      <div class="row" style="margin-top:8px"><button class="btn" id="br">📂 Browse</button><span class="sp"></span><small class="mu">ריק = ${DEF}</small></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="br">${IC.folder} Browse</button><span class="sp"></span><small class="mu">ריק = ${DEF}</small></div>
       <div class="browse" id="bw" hidden></div></div>
     ${item && set.key ? `<div class="row"><small class="mu sp" id="aitg">${(item.aiTags || []).length ? item.aiTags.map(t => '#' + esc(t)).join(' ') : 'אין עדיין תגיות AI'}</small><button class="btn" id="ai">שפר עם ג׳מיני</button></div>` : ''}
     <div class="row">${opts.sort ? '<button class="btn" id="sk">דלג</button>' : ''}<button class="btn pri sp" id="sv" style="padding:12px">${opts.sort ? 'שמור והבא' : 'שמירה'}</button></div>
@@ -431,7 +432,7 @@ function openSheet(item, prefillUrl, opts) {
   ov.querySelector('#br').onclick = () => { st.browse = !st.browse; drawB(); };
   drawF(); drawB(); runSuggest();
   setTimeout(() => n.focus(), 50);
-  const next = () => { close(); render(); const nx = unsorted().find(i => !S.skip.has(i.id)); if (nx) openSheet(nx, null, { sort: true }); else toast('סיימת את המיון 🎉'); };
+  const next = () => { close(); render(); const nx = unsorted().find(i => !S.skip.has(i.id)); if (nx) openSheet(nx, null, { sort: true }); else toast('סיימת את המיון'); };
   if (opts.sort) ov.querySelector('#sk').onclick = () => { S.skip.add(item.id); next(); };
   const aib = ov.querySelector('#ai');
   if (aib) aib.onclick = async () => {
@@ -451,7 +452,7 @@ function openSheet(item, prefillUrl, opts) {
     else {
       const dup = db.items.find(i => codeOf(i) === ig.code);
       if (dup) { Object.assign(dup, { note: [dup.note, n.value.trim()].filter(Boolean).join(' · '), folders: [...new Set([...dup.folders.filter(f => f !== DEF || fl.includes(DEF)), ...fl])], sorted: true }); toast('הריל כבר קיים — עודכן'); }
-      else { db.items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), url: ig.url, note: n.value.trim(), folders: fl, date: Date.now(), sorted: true }); toast('נשמר ✓'); }
+      else { db.items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), url: ig.url, note: n.value.trim(), folders: fl, date: Date.now(), sorted: true }); toast('נשמר'); }
     }
     save(); logEv('data', item ? 'ריל עודכן' : 'ריל נשמר'); queueIndex();
     if (opts.sort) next(); else { close(); render(); }
@@ -462,11 +463,11 @@ function openSheet(item, prefillUrl, opts) {
 function openViewer(it) {
   const ig = parseIG(it.url); if (!ig) return;
   const v = document.createElement('div'); v.className = 'viewer';
-  v.innerHTML = `<button class="vb" id="vx">✕</button>
+  v.innerHTML = `<button class="vb" id="vx">${IC.x}</button>
     <div class="vf"><iframe scrolling="yes" src="${esc(ig.embed)}" allowfullscreen allow="encrypted-media; autoplay; fullscreen"></iframe></div>
     <div class="vs"><div class="note ${it.note ? '' : 'empty'}">${it.note ? esc(it.note) : 'ללא תיאור'}</div>${it.author ? `<div class="auth">@${esc(it.author)}</div>` : ''}
       <div class="tags" style="margin:0">${it.folders.map(f => `<span class="tag">${esc(f)}</span>`).join('')}</div>${it.aiSummary ? `<small class="mu">${esc(it.aiSummary)}</small>` : ''}${(it.aiTags || []).length ? `<small class="mu">${it.aiTags.map(t => '#' + esc(t)).join(' ')}</small>` : ''}
-      <div class="row"><a class="btn pri sp" style="text-align:center;padding:14px" href="${esc(it.url)}" target="_blank" rel="noopener">פתח באינסטגרם ↗</a></div>
+      <div class="row"><a class="btn pri sp" style="text-align:center;padding:14px" href="${esc(it.url)}" target="_blank" rel="noopener">פתח באינסטגרם ${IC.ext}</a></div>
       <small class="mu">לא נטען? ריל פרטי או שנמחק, או שנדרשת התחברות. פתחי באינסטגרם.</small></div>`;
   document.body.appendChild(v);
   v.querySelector('#vx').onclick = () => v.remove();
@@ -477,11 +478,11 @@ function openFolders() {
   const ov = mk(); let edit = null, arm = null;
   function draw() {
     const fs = [...db.folders].sort((a, b) => a === DEF ? 1 : b === DEF ? -1 : a.localeCompare(b, 'he'));
-    ov.innerHTML = `<div class="sheet"><div class="row"><h2 class="sp">ניהול תיקיות</h2><button class="btn sm" id="x">✕</button></div>
-      <small class="mu">להעברת תיקייה לתוך תיקייה אחרת: ✏️ ואז לשנות את הנתיב, למשל «מתכונים / פסטות». תת-התיקיות זזות איתה.</small>
+    ov.innerHTML = `<div class="sheet"><div class="row"><h2 class="sp">ניהול תיקיות</h2><button class="btn sm" id="x">${IC.x}</button></div>
+      <small class="mu">להעברת תיקייה לתוך תיקייה אחרת: בכפתור העריכה ואז לשנות את הנתיב, למשל «מתכונים / פסטות». תת-התיקיות זזות איתה.</small>
       ${fs.map(f => edit === f
         ? `<div class="row frow"><input class="f sp" id="ei" value="${esc(f)}"><button class="btn pri" data-s="${esc(f)}">שמור</button></div>`
-        : `<div class="row frow" style="padding-inline-start:${depth(f) * 18}px"><span class="sp">${esc(leaf(f))} <small class="mu">(${count(f)})</small></span>${f === DEF ? '' : `<button class="btn sm" data-e="${esc(f)}">✏️</button><button class="btn sm ${arm === f ? 'red' : ''}" data-d="${esc(f)}">${arm === f ? 'למחוק?' : '🗑️'}</button>`}</div>`).join('')}
+        : `<div class="row frow" style="padding-inline-start:${depth(f) * 18}px"><span class="sp">${esc(leaf(f))} <small class="mu">(${count(f)})</small></span>${f === DEF ? '' : `<button class="btn sm" data-e="${esc(f)}">${IC.edit}</button><button class="btn sm ${arm === f ? 'red' : ''}" data-d="${esc(f)}">${arm === f ? 'למחוק?' : IC.trash}</button>`}</div>`).join('')}
       <div class="row"><input class="f sp" id="nf" placeholder="תיקייה חדשה (אפשר: הורה / ילד)"><button class="btn pri" id="add">הוסף</button></div>
       <div class="row"><button class="btn" id="cpl">העתק רשימת תיקיות</button><button class="btn" id="mp">הדבק מיפוי</button></div></div>`;
     ov.querySelector('#cpl').onclick = () => { const t = db.folders.filter(f => f !== DEF).map(f => f + ': ' + count(f)).join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('הועתק'), () => toast('לא הצלחתי להעתיק')); } catch (e) { toast('לא הצלחתי להעתיק'); } };
@@ -558,8 +559,8 @@ $('#nMenu').onclick = () => {
     <button class="btn" id="m1">מיון מהיר (${unsorted().length})</button>
     <button class="btn" id="m2">ניהול תיקיות</button>
     <button class="btn" id="m5">מאחורי הקלעים (חיפוש חכם, ג׳מיני, יומן)</button>
-    <button class="btn" id="m3">⬆️ ייבוא (שמירות מאינסטגרם / גיבוי)</button>
-    <button class="btn" id="m4">⬇️ ייצוא גיבוי</button>
+    <button class="btn" id="m3">${IC.up} ייבוא (שמירות מאינסטגרם / גיבוי)</button>
+    <button class="btn" id="m4">${IC.down} ייצוא גיבוי</button>
     <small class="mu">ייבוא מאינסטגרם: Accounts Center ← Your information ← Export your information ← Saved ← JSON ← All time. אפשר לבחור כמה קבצים יחד. הקבצים נקראים על המכשיר בלבד.</small>
     <button class="btn sm" id="cl">סגור</button></div>`;
   ov.querySelector('#cl').onclick = () => ov.remove();
@@ -817,7 +818,7 @@ function openAdmin() {
       <div class="row"><button class="btn" id="lc">העתק יומן</button><button class="btn" id="lx">נקה יומן</button></div>
       ${L.length ? L.map(e => `<div class="lrow"><span class="lb ${e.k}">${KL[e.k]}</span><div class="sp"><div>${esc(e.m)}</div>${e.x ? `<small class="mu">${esc(e.x)}</small>` : ''}<small class="mu">${tm(e.t)}</small></div></div>`).join('') : '<div class="empty-state">היומן ריק</div>'}`;
     }
-    pg.innerHTML = `<div class="pin"><div class="row"><button class="vb2" id="back">→</button><h2 class="sp">מאחורי הקלעים</h2></div>
+    pg.innerHTML = `<div class="pin"><div class="row"><button class="vb2" id="back">${IC.back}</button><h2 class="sp">מאחורי הקלעים</h2></div>
       <div class="chips" style="position:static;padding:8px 0">${[['sum', 'סקירה'], ['set', 'הגדרות'], ['log', 'יומן']].map(([k, l]) => `<button class="chip ${ADM.tab === k ? 'on' : ''}" data-t="${k}">${l}</button>`).join('')}</div>${body}</div>`;
     const $$ = s => pg.querySelector(s);
     $$('#back').onclick = () => { ADM.draw = null; pg.remove(); render(); };
