@@ -209,6 +209,12 @@ nav #nAdd{width:42px;height:42px;font-size:22px}
 .lrow{padding:8px;font-size:13px}
 .vs{padding:14px;gap:8px}
 body{padding-bottom:96px}
+/* viewer fullscreen */
+.viewer{display:block;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
+.vf{position:relative;height:100vh;height:100dvh;flex:none;display:flex;justify-content:center;overflow:hidden;padding:56px 0 44px;scroll-snap-align:start;box-sizing:border-box}
+.vf iframe{width:min(100%,430px);height:100%;min-height:0;max-height:none;border-radius:0;margin:0}
+.vh{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#ffffffaa;font-size:12px;pointer-events:none}
+.viewer .vs{scroll-snap-align:start;max-height:none;min-height:70vh;border-radius:26px 26px 0 0}
 </style>
 </head>
 <body>
@@ -466,7 +472,7 @@ function openViewer(it) {
   const ig = parseIG(it.url); if (!ig) return;
   const v = document.createElement('div'); v.className = 'viewer';
   v.innerHTML = `<button class="vb" id="vx">${IC.x}</button>
-    <div class="vf"><iframe scrolling="yes" src="${esc(ig.embed)}" allowfullscreen allow="encrypted-media; autoplay; fullscreen"></iframe></div>
+    <div class="vf"><iframe src="${esc(ig.embed)}" allowfullscreen allow="encrypted-media; autoplay; fullscreen"></iframe><div class="vh">${IC.down.replace('M12 4v12M7 11l5 5 5-5M5 20h14','M6 9l6 6 6-6')} גללי מהפס התחתון לפרטים</div></div>
     <div class="vs"><div class="note ${it.note ? '' : 'empty'}">${it.note ? esc(it.note) : 'ללא תיאור'}</div>${it.author ? `<div class="auth">@${esc(it.author)}</div>` : ''}
       <div class="tags" style="margin:0">${it.folders.map(f => `<span class="tag">${esc(f)}</span>`).join('')}</div>${it.aiSummary ? `<small class="mu">${esc(it.aiSummary)}</small>` : ''}${(it.aiTags || []).length ? `<small class="mu">${it.aiTags.map(t => '#' + esc(t)).join(' ')}</small>` : ''}
       <div class="row"><button class="btn sm" id="ve">${IC.edit} עריכה</button><button class="btn sm" id="vd">${IC.trash} מחיקה</button></div>
