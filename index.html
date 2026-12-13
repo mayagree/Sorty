@@ -182,6 +182,7 @@ nav button.cur{color:var(--acc)}
 .rr{display:flex;align-items:center;gap:10px;padding:6px;border-radius:14px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);cursor:pointer}
 .rr .cv{width:36px;height:48px;aspect-ratio:auto;border-radius:8px;flex:none}
 .rr .ct{flex:1;min-width:0;display:grid}.rr b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rr small{font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed .tile{touch-action:none;cursor:grab;outline:1.5px dashed #00000033;outline-offset:3px;border-radius:14px}.ed .tile.drag{opacity:.6;transform:scale(1.04)}
 /* compact */
 header{padding:10px 14px 2px}
 .hello{font-size:26px;letter-spacing:-.6px;margin:2px 0 10px}
@@ -226,7 +227,7 @@ body{padding-bottom:96px}
 <script>
 const KEY = 'reelsvault.v1', DEF = 'למיון', SEP = ' / ';
 let db = { items: [], folders: [DEF] };
-const IC = {edit: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',trash: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',grid: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',list: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',play: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>',x: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M6 6l12 12M18 6L6 18"/></svg>',ext: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M7 17L17 7M9 7h8v8"/></svg>',film: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 10h5M3 14h5M16 10h5M16 14h5"/></svg>',folder: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>',up: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>',down: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>',back: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'};
+const IC = {edit: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',trash: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',grid: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',list: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',play: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>',x: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M6 6l12 12M18 6L6 18"/></svg>',ext: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M7 17L17 7M9 7h8v8"/></svg>',film: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 10h5M3 14h5M16 10h5M16 14h5"/></svg>',folder: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>',up: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>',down: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>',check: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M5 12l5 5 9-10"/></svg>', back: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'};
 const S = { q: '', path: null, open: new Set(), arm: null, skip: new Set(), sem: null, exp: null, semSet: new Set(), aiSet: new Set() };
 
 // ---------- storage ----------
@@ -259,8 +260,8 @@ const parentOf = f => f.includes(SEP) ? f.slice(0, f.lastIndexOf(SEP)) : null;
 function ensure(p) { p = norm(p); if (!p) return; const parts = p.split(SEP); for (let i = 1; i <= parts.length; i++) { const a = parts.slice(0, i).join(SEP); if (!db.folders.includes(a)) db.folders.push(a); } }
 const inSub = (it, f) => it.folders.some(x => x === f || x.startsWith(f + SEP));
 const lastMap = () => { const m = new Map(); for (const it of db.items) for (const f of it.folders) { const ps = f.split(SEP); for (let i = 1; i <= ps.length; i++) { const k = ps.slice(0, i).join(SEP); if ((m.get(k) || 0) < it.date) m.set(k, it.date); } } return m; };
-const kids = p => { const lm = lastMap(); return db.folders.filter(f => p === null ? !f.includes(SEP) : (f.startsWith(p + SEP) && !f.slice(p.length + SEP.length).includes(SEP)))
-  .sort((a, b) => a === DEF ? 1 : b === DEF ? -1 : ((lm.get(b) || 0) - (lm.get(a) || 0)) || a.localeCompare(b, 'he')); };
+const kids = p => { const lm = lastMap(); const r = db.folders.filter(f => p === null ? !f.includes(SEP) : (f.startsWith(p + SEP) && !f.slice(p.length + SEP.length).includes(SEP)))
+  .sort((a, b) => a === DEF ? 1 : b === DEF ? -1 : ((lm.get(b) || 0) - (lm.get(a) || 0)) || a.localeCompare(b, 'he')); const o = (set.ord || {})[p === null ? '' : p]; if (o) { const ix = f => f === DEF ? 1e9 : o.indexOf(f); r.sort((a, b) => ix(a) - ix(b)); } return r; };
 const count = f => db.items.filter(i => inSub(i, f)).length;
 function remap(old, nw) { // rename/move folder and descendants
   const m = f => (f === old || f.startsWith(old + SEP)) ? nw + f.slice(old.length) : f;
@@ -309,8 +310,8 @@ function render() {
   if (!S.q.trim()) {
     const ks = kids(S.path);
     const tbar = (k, extra) => `<div class="tb"><span class="sp">${extra || ''}</span><button class="vt" data-vt="${k}" title="תצוגה">${set[k] === 'g' ? IC.list : IC.grid}</button></div>`;
-    if (S.path || ks.length) out += tbar('vf', S.path ? `<button class="vt" data-ren="1">${IC.edit} שם התיקייה</button>` : '');
-    if (ks.length) { const lst = set.vf === 'l'; out += `<div class="${lst ? 'lst' : 'grid'}">${ks.map(f => { const c = COV[f]; const last = c ? [] : db.items.filter(i => inSub(i, f)).sort((a, b) => b.date - a.date).slice(0, 4).map(i => parseIG(i.url)).filter(Boolean).map(g => g.url + 'media/?size=m');
+    if (S.path || ks.length) out += `<div class="tb"><span class="sp">${S.path && !S.ed ? `<button class="vt" data-ren="1">${IC.edit} שם התיקייה</button>` : ''}${S.ed ? `<button class="vt" data-auto="1">סדר אוטומטי</button>` : ''}</span>${ks.length > 1 ? `<button class="vt" data-ed="1">${S.ed ? IC.check + ' סיום' : IC.edit}</button>` : ''}${S.ed ? '' : `<button class="vt" data-vt="vf">${set.vf === 'g' ? IC.list : IC.grid}</button>`}</div>`;
+    if (ks.length) { const lst = set.vf === 'l'; out += `<div class="${lst ? 'lst' : 'grid'}${S.ed ? ' ed' : ''}">${ks.map(f => { const c = COV[f]; const last = c ? [] : db.items.filter(i => inSub(i, f)).sort((a, b) => b.date - a.date).slice(0, 4).map(i => parseIG(i.url)).filter(Boolean).map(g => g.url + 'media/?size=m');
       return `<div class="tile" data-f="${esc(f)}"><div class="cv" ${c ? `style="background-image:url(${c})"` : `style="${mesh(f)}" data-try="${esc(last.join('|'))}"`}></div><b>${esc(leaf(f))}</b><small>${count(f)}</small></div>`; }).join('')}</div>`; }
     if (!S.path) { if (!db.items.length) out += `<div class="empty-state"><div>עדיין אין כאן רילס. שתפי ריל מאינסטגרם או ייבאי דרך ⋯</div></div>`; $('#list').innerHTML = out; observeCovers(); return; }
     if (items.length) out += `<div class="tb"><small class="mu sp">${ks.length ? 'כל הרילס בתיקייה' : ''}</small><button class="vt" data-vt="vr">${set.vr === 'g' ? IC.list : IC.grid}</button></div>`;
@@ -528,7 +529,7 @@ function tryCover(cv) {
 }
 function observeCovers() { document.querySelectorAll('.cv[data-try]').forEach(cv => IO ? IO.observe(cv) : tryCover(cv)); }
 let lpT, lpDone = false;
-$('#list').addEventListener('pointerdown', e => { const t = e.target.closest('.tile'); lpDone = false; if (t) lpT = setTimeout(() => { lpDone = true; pickCover(t.dataset.f); }, 600); });
+$('#list').addEventListener('pointerdown', e => { const t = e.target.closest('.tile'); lpDone = false; if (t && !S.ed) lpT = setTimeout(() => { lpDone = true; pickCover(t.dataset.f); }, 600); });
 ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach(ev => $('#list').addEventListener(ev, () => clearTimeout(lpT)));
 $('#list').addEventListener('contextmenu', e => { if (e.target.closest('.tile')) e.preventDefault(); });
 $('#list').onclick = e => {
@@ -537,6 +538,9 @@ $('#list').onclick = e => {
   const tl = e.target.closest('.tile'); if (tl) { S.path = tl.dataset.f; render(); scrollTo(0, 0); return; }
   if (e.target.id === 'goSort') return startSort();
   if (e.target.id === 'goExp') return expandQuery(S.q.trim().toLowerCase());
+  if (e.target.closest('[data-ed]')) { S.ed = !S.ed; render(); return; }
+  if (e.target.closest('[data-auto]')) { if (set.ord) delete set.ord[S.path === null ? '' : S.path]; saveSet(); render(); return; }
+  if (S.ed && e.target.closest('.tile')) return;
   const vt = e.target.closest('[data-vt]'); if (vt) { set[vt.dataset.vt] = set[vt.dataset.vt] === 'g' ? 'l' : 'g'; saveSet(); render(); return; }
   if (e.target.closest('[data-ren]') && S.path) return renameCur();
   const card = e.target.closest('.card,.rt,.rr'); const a = e.target.closest('[data-a]'); if (!card || !a) return;
@@ -554,6 +558,11 @@ function renameCur() {
     try { localStorage.setItem('reelsvault.covers', JSON.stringify(COV)); } catch (e) {}
     remap(old, nw); save(); S.path = nw; ov.remove(); render(); toast('השם עודכן'); };
 }
+let dg = null;
+$('#list').addEventListener('pointerdown', e => { if (!S.ed) return; const t = e.target.closest('.tile'); if (!t) return; dg = t; t.setPointerCapture && t.setPointerCapture(e.pointerId); t.classList.add('drag'); });
+$('#list').addEventListener('pointermove', e => { if (!dg) return; const el = document.elementFromPoint(e.clientX, e.clientY), o = el && el.closest('.tile'); if (!o || o === dg || o.parentNode !== dg.parentNode) return;
+  const sib = [...dg.parentNode.children]; if (sib.indexOf(o) < sib.indexOf(dg)) dg.parentNode.insertBefore(dg, o); else dg.parentNode.insertBefore(dg, o.nextSibling); });
+['pointerup', 'pointercancel'].forEach(ev => $('#list').addEventListener(ev, () => { if (!dg) return; const par = dg.parentNode; dg.classList.remove('drag'); set.ord = set.ord || {}; set.ord[S.path === null ? '' : S.path] = [...par.children].map(t => t.dataset.f); dg = null; saveSet(); }));
 function startSort() { S.skip.clear(); const nx = unsorted()[0]; if (nx) openSheet(nx, null, { sort: true }); else toast('אין רילס שממתינים למיון'); }
 
 // ---------- menu ----------
@@ -665,7 +674,7 @@ $('#file').onchange = async e => {
 
 // ================= settings / log =================
 const SKEY = 'reelsvault.settings', LKEY = 'reelsvault.log';
-let set = { vf: 'g', vr: 'g', smart: false, sens: 0.82, key: '', model: 'gemini-2.5-flash', cap: 50, auto: false, usage: { d: '', calls: 0, tokens: 0 }, life: { calls: 0, tokens: 0 } };
+let set = { ord: {}, vf: 'g', vr: 'g', smart: false, sens: 0.82, key: '', model: 'gemini-2.5-flash', cap: 50, auto: false, usage: { d: '', calls: 0, tokens: 0 }, life: { calls: 0, tokens: 0 } };
 let LOG = [];
 function loadSet() { try { Object.assign(set, JSON.parse(localStorage.getItem(SKEY)) || {}); } catch (e) {} try { LOG = JSON.parse(localStorage.getItem(LKEY)) || []; } catch (e) {} }
 function saveSet() { try { localStorage.setItem(SKEY, JSON.stringify(set)); } catch (e) {} }
