@@ -291,7 +291,7 @@ function render() {
     const ks = kids(S.path);
     if (ks.length) out += `<div class="grid">${ks.map(f => { const c = COV[f]; const last = c ? [] : db.items.filter(i => inSub(i, f)).sort((a, b) => b.date - a.date).slice(0, 4);
       const cells = [0, 1, 2, 3].map(n => { const it = last[n], ig = it && parseIG(it.url); return `<span class="mc">${ig ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${ig.url}media/?size=m" onerror="this.remove()">` : ''}</span>`; }).join('');
-      return `<div class="tile" data-f="${esc(f)}"><div class="cv ${c ? '' : 'mos'}" ${c ? `style="background-image:url(${c})"` : ''}>${c ? '' : cells}<button class="cvb" data-cv="${esc(f)}" title="תמונת כיסוי">📷</button></div><b>${esc(leaf(f))}</b><small>${count(f)}</small></div>`; }).join('')}</div>`;
+      return `<div class="tile" data-f="${esc(f)}"><div class="cv ${c ? '' : 'mos'}" ${c ? `style="background-image:url(${c})"` : ''}>${c ? '' : cells}</div><b>${esc(leaf(f))}</b><small>${count(f)}</small></div>`; }).join('')}</div>`;
     if (!S.path) { if (!db.items.length) out += `<div class="empty-state"><div>עדיין אין כאן רילס. שתפי ריל מאינסטגרם, לחצי +, או ייבאי דרך ⋯</div></div>`; $('#list').innerHTML = out; return; }
     if (ks.length && items.length) out += `<small class="mu sec">כל הרילס בתיקייה</small>`;
   }
@@ -446,7 +446,12 @@ function openFolders() {
 $('#q').oninput = e => { S.q = e.target.value; S.exp = S.exp && S.exp.q === S.q.trim().toLowerCase() ? S.exp : null; render(); scheduleSem(); };
 $('#nHome').onclick = () => { S.path = null; S.q = ''; $('#q').value = ''; render(); scrollTo({ top: 0, behavior: 'smooth' }); };
 $('#chips').onclick = e => { const b = e.target.closest('.chip'); if (b) { S.path = b.dataset.f || null; render(); } };
+let lpT, lpDone = false;
+$('#list').addEventListener('pointerdown', e => { const t = e.target.closest('.tile'); lpDone = false; if (t) lpT = setTimeout(() => { lpDone = true; pickCover(t.dataset.f); }, 600); });
+['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach(ev => $('#list').addEventListener(ev, () => clearTimeout(lpT)));
+$('#list').addEventListener('contextmenu', e => { if (e.target.closest('.tile')) e.preventDefault(); });
 $('#list').onclick = e => {
+  if (lpDone) { lpDone = false; return; }
   const cvb = e.target.closest('[data-cv]'); if (cvb) { pickCover(cvb.dataset.cv); return; }
   const tl = e.target.closest('.tile'); if (tl) { S.path = tl.dataset.f; render(); scrollTo(0, 0); return; }
   if (e.target.id === 'goSort') return startSort();
