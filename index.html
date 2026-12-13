@@ -317,7 +317,7 @@ function render() {
     const ks = kids(S.path);
     const tbar = (k, extra) => `<div class="tb"><span class="sp">${extra || ''}</span><button class="vt" data-vt="${k}" title="תצוגה">${set[k] === 'g' ? IC.list : IC.grid}</button></div>`;
     if (S.path || ks.length) out += `<div class="tb"><span class="sp">${S.path && !S.ed ? `<button class="vt" data-ren="1">${IC.edit} שם התיקייה</button>` : ''}${S.ed ? `<button class="vt" data-auto="1">סדר אוטומטי</button>` : ''}</span>${ks.length > 1 ? `<button class="vt" data-ed="1">${S.ed ? IC.check + ' סיום' : IC.edit}</button>` : ''}${S.ed ? '' : `<button class="vt" data-vt="vf">${set.vf === 'g' ? IC.list : IC.grid}</button>`}</div>`;
-    if (ks.length) { const lst = set.vf === 'l'; out += `<div class="${lst ? 'lst' : 'grid'}${S.ed ? ' ed' : ''}">${ks.map(f => { const c = COV[f]; const last = c ? [] : db.items.filter(i => inSub(i, f)).sort((a, b) => b.date - a.date).slice(0, 4).map(i => parseIG(i.url)).filter(Boolean).map(g => g.url + 'media/?size=m');
+    if (ks.length) { const lst = set.vf === 'l'; out += `<div class="${lst ? 'lst' : 'grid'}${S.ed ? ' ed' : ''}">${ks.map(f => { const c = COV[f]; const last = c ? [] : db.items.filter(i => inSub(i, f)).sort((a, b) => b.date - a.date).slice(0, 4).map(i => ({ g: parseIG(i.url), th: i.th })).filter(x => x.g).flatMap(x => (x.th ? [x.th] : []).concat(x.g.url + 'media/?size=m'));
       return `<div class="tile" data-f="${esc(f)}"><div class="cv" ${c ? `style="background-image:url(${c})"` : `style="${mesh(f)}" data-try="${esc(last.join('|'))}"`}></div><b>${esc(leaf(f))}</b><small>${count(f)}</small></div>`; }).join('')}</div>`; }
     if (!S.path) { if (!db.items.length) out += `<div class="empty-state"><div>עדיין אין כאן רילס. שתפי ריל מאינסטגרם או ייבאי דרך ⋯</div></div>`; $('#list').innerHTML = out; observeCovers(); return; }
     if (items.length) out += `<div class="tb"><small class="mu sp">${ks.length ? 'כל הרילס בתיקייה' : ''}</small><button class="vt" data-vt="vr">${set.vr === 'g' ? IC.list : IC.grid}</button></div>`;
@@ -327,7 +327,7 @@ function render() {
       <div>${db.items.length ? 'לא נמצאו תוצאות' : 'עדיין אין כאן רילס. שתפי ריל מאינסטגרם, לחצי +, או ייבאי דרך ⋯'}</div>${S.q.trim().length > 1 && set.key && !(S.exp && S.exp.q === S.q.trim().toLowerCase()) ? '<button class="btn" id="goExp">הרחבי חיפוש עם ג׳מיני</button>' : ''}</div>`;
     $('#list').innerHTML = out; return;
   }
-  const thumb = it => { const g = parseIG(it.url); return `<div class="cv" style="${mesh(it.folders[0] || '')}" ${g ? `data-try="${esc(g.url + 'media/?size=m')}"` : ''}></div>`; };
+  const thumb = it => { const g = parseIG(it.url); return `<div class="cv" style="${mesh(it.folders[0] || '')}" ${g ? `data-try="${esc((it.th ? it.th + '|' : '') + g.url + 'media/?size=m')}"` : ''}></div>`; };
   if (set.vr === 'g') out += `<div class="grid rg">${items.slice(0, 300).map(it => `<div class="rt" data-id="${it.id}" data-a="play">${thumb(it)}<small>${it.note ? esc(it.note) : (it.author ? '@' + esc(it.author) : 'ללא תיאור')}</small></div>`).join('')}</div>`;
   else if (set.vr === 'l') out += `<div class="lst">${items.slice(0, 300).map(it => `<div class="rr" data-id="${it.id}" data-a="play">${thumb(it)}<div class="ct"><b>${it.note ? esc(it.note) : 'ללא תיאור'}</b><small>${it.author ? '@' + esc(it.author) + ' · ' : ''}${esc(it.folders.map(leaf).join(', '))}</small></div></div>`).join('')}</div>`;
   else   out += items.slice(0, 300).map(it => {
@@ -460,7 +460,7 @@ function openSheet(item, prefillUrl, opts) {
     else {
       const dup = db.items.find(i => codeOf(i) === ig.code);
       if (dup) { Object.assign(dup, { note: [dup.note, n.value.trim()].filter(Boolean).join(' · '), folders: [...new Set([...dup.folders.filter(f => f !== DEF || fl.includes(DEF)), ...fl])], sorted: true }); toast('הריל כבר קיים — עודכן'); }
-      else { db.items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), url: ig.url, note: n.value.trim(), folders: fl, date: Date.now(), sorted: true }); toast('נשמר'); }
+      else { db.items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), url: ig.url, note: n.value.trim(), folders: fl, date: Date.now(), sorted: true, th: PEND_TH || undefined }); PEND_TH = ''; toast('נשמר'); }
     }
     save(); logEv('data', item ? 'ריל עודכן' : 'ריל נשמר'); queueIndex();
     if (opts.sort) next(); else { close(); render(); }
@@ -863,12 +863,13 @@ function openAdmin() {
   draw();
 }
 
+let PEND_TH = '';
 // ---------- init: share target ----------
 load(); loadSet(); if (set.smart) { loadVec(); setTimeout(() => loadModel().catch(() => {}), 2500); } render();
 (function () {
   const p = new URLSearchParams(location.search);
   const blob = [p.get('url'), p.get('text'), p.get('title')].filter(Boolean).join(' ');
-  if (blob) { const ig = parseIG(blob); history.replaceState(null, '', location.pathname); openSheet(null, ig ? ig.url : ''); }
+  if (blob) { const ig = parseIG(blob), im = (blob.match(/https?:\/\/[^\s"'<>]+?(?:\.(?:jpe?g|png|webp)|cdninstagram|fbcdn)[^\s"'<>]*/i) || [])[0]; PEND_TH = im || ''; logEv('share', `התקבל שיתוף: שדות ${[...p.keys()].join('/')}, תמונה: ${im ? 'כן' : 'לא'}`); history.replaceState(null, '', location.pathname); openSheet(null, ig ? ig.url : ''); }
 })();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
