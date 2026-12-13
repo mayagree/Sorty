@@ -589,7 +589,25 @@ function pvDone() { clearTimeout(PV.t); pvSave(); PV.t = setTimeout(() => logEv(
 function tryCover(cv) { PV.q.push(cv); pump(); }
 function pump() { if (PV.run >= 2 || !PV.q.length) return; const cv = PV.q.shift(); PV.run++; load1(cv, () => { setTimeout(() => { PV.run--; pump(); }, 250); }); if (PV.run < 2) pump(); }
 const pvKey = u => (u.match(/\/(?:reel|reels|p|tv)\/([\w-]+)/) || [])[1] || u;
-function load1(cv, fin) {
+let MC = {}; try { MC = JSON.parse(localStorage.getItem('sorty.meta')) || {}; } catch (e) {}
+let metaErrAt = 0;
+async function metaThumb(type, code, force) {
+  const c = MC[code]; if (c && !force && Date.now() - c.t < 648e5) return c.u;
+  const r = await fetch(`https://graph.facebook.com/v21.0/instagram_oembed?url=${encodeURIComponent(`https://www.instagram.com/${type}/${code}/`)}&fields=thumbnail_url,author_name&access_token=${encodeURIComponent(set.meta)}`);
+  const j = await r.json();
+  if (!r.ok || !j.thumbnail_url) { const m = (j.error && j.error.message) || ('HTTP ' + r.status); if (Date.now() - metaErrAt > 60000) { metaErrAt = Date.now(); logEv('error', 'Meta oEmbed: ' + m); } throw new Error(m); }
+  MC[code] = { u: j.thumbnail_url, t: Date.now() }; const ks = Object.keys(MC); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(k => delete MC[k]);
+  try { localStorage.setItem('sorty.meta', JSON.stringify(MC)); } catch (e) {}
+  return j.thumbnail_url;
+}
+const imgOk = u => new Promise(res => { const im = new Image(); im.referrerPolicy = 'no-referrer'; const to = setTimeout(() => res(false), 8000); im.onload = () => { clearTimeout(to); res(im.naturalWidth > 20); }; im.onerror = () => { clearTimeout(to); res(false); }; im.src = u; });
+async function metaLoad(cv) {
+  const m = /instagram\.com\/(reel|p|tv)\/([\w-]+)\//.exec(cv.dataset.try || ''); if (!m) return false;
+  for (const force of [false, true]) { let u; try { u = await metaThumb(m[1], m[2], force); } catch (e) { return false; } if (await imgOk(u)) { cv.style.backgroundImage = `url(${u})`; cv.classList.add('ph'); return true; } }
+  return false;
+}
+function load1(cv, fin) { if (!set.meta) return load1b(cv, fin); metaLoad(cv).then(ok => { if (ok) { PV.ok++; pvDone(); fin(); } else load1b(cv, fin); }); }
+function load1b(cv, fin) {
   const base = (cv.dataset.try || '').split('|').filter(Boolean), urls = [], keys = []; base.forEach(u => { const k = pvKey(u), m = PM[k]; if (m && m.f && Date.now() - m.f < 432e5) { PV.skip++; return; } keys.push(k); urls.push([u, 'no-referrer', k]); if (/media\/\?size=m/.test(u)) { urls.push([u.replace('size=m', 'size=l'), 'no-referrer', k]); urls.push([u, 'origin', k]); } });
   (function next() { const e = urls.shift(); if (!e) { if (keys.length) { PV.fail++; keys.forEach(k => PM[k] = { f: Date.now() }); } pvDone(); return fin(); } const im = new Image(); im.referrerPolicy = e[1]; const to = setTimeout(() => { im.onload = im.onerror = null; next(); }, 8000);
     im.onload = () => { clearTimeout(to); if (im.naturalWidth > 20) { cv.style.backgroundImage = `url(${e[0]})`; cv.classList.add('ph'); PV.ok++; delete PM[e[2]]; pvDone(); fin(); } else next(); }; im.onerror = () => { clearTimeout(to); next(); }; im.src = e[0]; })();
@@ -741,7 +759,7 @@ $('#file').onchange = async e => {
 
 // ================= settings / log =================
 const SKEY = 'reelsvault.settings', LKEY = 'reelsvault.log';
-let set = { ord: {}, vf: 'g', vr: 'g', smart: false, sens: 0.82, key: '', model: 'gemini-2.5-flash', cap: 50, auto: false, usage: { d: '', calls: 0, tokens: 0 }, life: { calls: 0, tokens: 0 } };
+let set = { meta: '', ord: {}, vf: 'g', vr: 'g', smart: false, sens: 0.82, key: '', model: 'gemini-2.5-flash', cap: 50, auto: false, usage: { d: '', calls: 0, tokens: 0 }, life: { calls: 0, tokens: 0 } };
 let LOG = [];
 function loadSet() { try { Object.assign(set, JSON.parse(localStorage.getItem(SKEY)) || {}); } catch (e) {} try { LOG = JSON.parse(localStorage.getItem(LKEY)) || []; } catch (e) {} }
 function saveSet() { try { localStorage.setItem(SKEY, JSON.stringify(set)); } catch (e) {} }
@@ -886,6 +904,10 @@ function openAdmin() {
       body = `<div class="card" style="display:grid;gap:10px"><b>חיפוש חכם (מקומי)</b>
         <label class="trow"><input type="checkbox" id="s1" ${set.smart ? 'checked' : ''}> הפעלה. בפעם הראשונה יורד מודל של כ-100MB, ואז הכול עובד אצלך במכשיר.</label>
         <div><label>רגישות: ${set.sens.toFixed(2)} (גבוה = פחות תוצאות, מדויקות יותר)</label><input type="range" id="s2" min="0.70" max="0.92" step="0.01" value="${set.sens}" style="width:100%"></div></div>
+      <div class="card" style="display:grid;gap:10px"><b>תמונות מקדימות (Meta)</b>
+        <div><label>APP_ID|APP_SECRET (נשמר רק במכשיר הזה)</label><input class="f" type="password" id="mk" dir="ltr" value="${esc(set.meta)}" placeholder="123456789|abcdef…" autocomplete="off"></div>
+        <div class="row"><button class="btn pri sp" id="mks">שמור ובדוק</button><button class="btn" id="mkc">מחק</button></div>
+        <small class="mu">${ADM.mk ? esc(ADM.mk) : 'בלי מפתח: נטענות רק התמונות שאינסטגרם מרשה. עם מפתח של Meta: שיטה רשמית.'}</small></div>
       <div class="card" style="display:grid;gap:10px"><b>ג׳מיני (רק כשצריך)</b>
         <div><label>מפתח API (נשמר רק במכשיר הזה)</label><input class="f" type="password" id="g1" dir="ltr" value="${esc(set.key)}" placeholder="AIza…" autocomplete="off"></div>
         <div><label>שם מודל</label><input class="f" id="g2" dir="ltr" value="${esc(set.model)}"></div>
@@ -914,6 +936,8 @@ function openAdmin() {
     } else if (ADM.tab === 'set') {
       $$('#s1').onchange = e => { set.smart = e.target.checked; saveSet(); logEv('local', set.smart ? 'חיפוש חכם הופעל' : 'חיפוש חכם כובה'); if (set.smart) { loadVec(); } S.sem = null; };
       $$('#s2').oninput = e => { set.sens = +e.target.value; saveSet(); e.target.previousElementSibling.textContent = `רגישות: ${set.sens.toFixed(2)} (גבוה = פחות תוצאות, מדויקות יותר)`; };
+      $$('#mks').onclick = async () => { set.meta = $$('#mk').value.trim(); saveSet(); MC = {}; localStorage.removeItem('sorty.meta'); const it = db.items.find(i => parseIG(i.url)); if (!set.meta || !it) { ADM.mk = 'נשמר'; return draw(); } ADM.mk = 'בודק…'; draw(); const g = parseIG(it.url); try { const u = await metaThumb(/\/(reel|p|tv)\//.exec(g.url)[1], g.code, true); ADM.mk = (await imgOk(u)) ? 'עובד! התמונות ייטענו בגלילה.' : 'המפתח התקבל אבל התמונה לא נטענה.'; } catch (e) { ADM.mk = 'שגיאה: ' + e.message; } draw(); };
+      $$('#mkc').onclick = () => { set.meta = ''; saveSet(); ADM.mk = 'נמחק'; draw(); };
       $$('#gs').onclick = () => { set.key = $$('#g1').value.trim(); set.model = $$('#g2').value.trim() || 'gemini-2.5-flash'; set.cap = Math.max(1, +$$('#g3').value || 50); set.auto = $$('#g4').checked; saveSet(); logEv('data', 'הגדרות ג׳מיני נשמרו' + (set.key ? '' : ' (בלי מפתח)')); toast('נשמר'); };
       $$('#gc').onclick = () => { set.key = ''; saveSet(); logEv('data', 'מפתח ג׳מיני נמחק'); draw(); };
     } else {
