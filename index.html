@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sorty</title>
+<meta name="claude:search" content="Personal bookmark manager for Instagram reels. Save reel links with a note, organize them into nested folders (a reel can sit in several), search by free text, quick-sort an unsorted backlog, import an Instagram saved-posts export, and play reels inline via embed. Mobile-first Hebrew right-to-left design, installable as a PWA with a Share target.">
+<meta name="theme-color" content="#7c3aed">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#cfd6ee;--ink:#15141c;--card:#fff;--soft:#bcc6e6;--mu:#6d7392;--yl:#fde7ad;--bd:#e3e6f3;--dg:#dc2626;--ac:#15141c;--ac2:#eef0fa}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font-family:Heebo,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 0 120px;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+header{padding:18px 18px 6px;max-width:640px;margin:auto}
+.hello{font-size:38px;line-height:1.05;font-weight:800;letter-spacing:-1px;margin:6px 0 16px}
+.hello em{font-style:normal;font-weight:300}
+.sbar{display:flex;gap:8px;align-items:center}
+#q{flex:1;min-width:0;padding:13px 18px;border:0;border-radius:26px;background:rgba(255,255,255,.75);outline:none;font-size:16px}
+#q:focus{background:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none;align-items:center;position:sticky;top:0;z-index:4}
+.chip{flex:none;padding:9px 16px;border-radius:22px;background:var(--soft);font-size:14px;white-space:nowrap;font-weight:500}
+.chip b{color:var(--mu);font-weight:500;margin-inline-start:6px}
+.chip.on{background:var(--ink);color:#fff}.chip.on b{color:#aab}
+.chip.up{background:rgba(255,255,255,.6)}
+.sepdot{flex:none;color:var(--mu)}
+main{padding:12px 18px;display:grid;gap:14px;max-width:640px;margin:auto}
+.banner{background:var(--yl);border-radius:22px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500}
+.banner span{flex:1}
+.card{background:var(--card);border-radius:28px;padding:14px 14px 12px;box-shadow:0 4px 22px #5b6aa01f}
+.chead{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.play{flex:none;width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;font-size:15px;display:grid;place-items:center}
+.ct{flex:1;min-width:0}
+.note{font-size:18px;line-height:1.3;font-weight:700;white-space:pre-wrap;word-break:break-word}
+.note.empty{color:var(--mu);font-weight:400;font-style:italic}
+.auth{font-size:13px;color:var(--mu);margin-top:2px;direction:ltr;text-align:right}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tag{padding:5px 12px;border-radius:16px;border:1px solid var(--bd);background:#fff;font-size:13px}
+.meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mu)}
+.meta .sp{flex:1}
+.btn{padding:9px 16px;border-radius:20px;background:var(--ac2);color:var(--ink);font-size:14px;font-weight:500;text-decoration:none;display:inline-block}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.go{background:var(--yl);display:inline-flex;gap:8px;align-items:center;padding:9px 8px 9px 16px}
+.btn.go i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px}
+.btn.sm{padding:6px 9px;background:none;color:var(--mu)}
+.btn.red{background:#fee2e2;color:var(--dg)}
+.embed{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.embed iframe{width:100%;max-width:400px;height:540px;border:0;border-radius:22px;background:#fff}
+.embed small{color:var(--mu);font-size:12px}
+.empty-state{text-align:center;color:var(--mu);padding:40px 10px;display:grid;gap:12px;justify-items:center}
+nav{position:fixed;inset-inline:14px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:420px;margin:auto;background:#fff;border-radius:34px;padding:8px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 10px 30px #3b4a8040;z-index:8}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0;border-radius:24px;font-size:11px;color:var(--mu);font-weight:500}
+nav button span{font-size:19px;line-height:1.1}
+nav button.cur{background:var(--ac2);color:var(--ink)}
+nav #nAdd{flex:none;width:54px;height:54px;border-radius:50%;background:var(--ink);color:#fff;font-size:28px;padding:0;justify-content:center;margin:0 4px}
+.ov{position:fixed;inset:0;background:#1b1f3a66;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:32px 32px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.sheet h2{font-size:20px;font-weight:800}
+label{font-size:13px;color:var(--mu);display:block;margin-bottom:5px}
+.f{width:100%;padding:13px 14px;border:0;border-radius:16px;outline:2px solid transparent;background:var(--ac2)}
+.f:focus{outline-color:var(--ink);background:#fff}
+textarea.f{resize:vertical;min-height:74px}
+.fbox{border-radius:16px;padding:7px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--ac2)}
+.fbox:focus-within{outline:2px solid var(--ink);background:#fff}
+.fbox input{flex:1;min-width:110px;border:0;outline:none;padding:6px;background:none}
+.tag.x{cursor:pointer;background:var(--ink);color:#fff;border-color:var(--ink)}.tag.x::after{content:" ×"}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sug button{padding:6px 12px;border-radius:16px;background:var(--soft);font-size:13px}
+.row{display:flex;gap:8px;align-items:center}
+.row .sp{flex:1;min-width:0}
+.browse{border-radius:16px;padding:6px;display:grid;gap:2px;max-height:220px;overflow:auto;background:var(--ac2)}
+.browse label{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);padding:8px;margin:0;border-radius:10px;cursor:pointer}
+.browse label:hover{background:#fff}
+.frow{padding:6px 0;border-bottom:1px solid var(--bd)}
+#toast{position:fixed;inset-inline:0;bottom:100px;margin:auto;width:max-content;max-width:90%;background:var(--ink);color:#fff;padding:11px 18px;border-radius:20px;z-index:30;opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1}
+pre.rep{background:var(--ac2);border-radius:14px;padding:10px;font-size:12px;white-space:pre-wrap;word-break:break-word;direction:ltr;text-align:left;max-height:45vh;overflow:auto}
+small.mu{color:var(--mu);font-size:12px;line-height:1.4}
+
+/* ===== monochrome editorial override ===== */
+:root{--bg:#f1f1f1;--ink:#0b0b0b;--soft:#fff;--mu:#7a7a7a;--yl:#0b0b0b;--bd:#e2e2e2;--ac2:#f1f1f1}
+body{background:var(--bg)}
+.hello{font-weight:800;letter-spacing:-1.5px}
+#q{background:#fff;border:1px solid var(--bd)}
+.chip{background:#fff;border:1px solid var(--bd);color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.up{background:#e7e7e7;border-color:#e7e7e7}
+.chip b{color:#9a9a9a}.chip.on b{color:#9a9a9a}
+.banner{background:var(--ink);color:#fff}
+.banner .btn.pri{background:#fff;color:var(--ink)}
+.card{box-shadow:none;border:1px solid var(--bd);border-radius:26px}
+.play{background:var(--ink);color:#fff}
+.tag{background:#fff;border:1px solid #d6d6d6;color:#333}
+.btn{background:#f1f1f1;color:var(--ink)}
+.btn.go{background:var(--ink);color:#fff}
+.btn.go i{background:#fff;color:var(--ink)}
+.btn.sm{background:none;color:var(--mu)}
+.tag.x{background:var(--ink);color:#fff}
+.sug button{background:#fff;border:1px solid #cfcfcf}
+.f,.fbox,.browse{background:#f1f1f1}
+.f:focus,.fbox:focus-within{background:#fff}
+nav{background:#fff;border:1px solid var(--bd);box-shadow:0 8px 28px #0000001a;max-width:380px}
+nav button{flex:1;padding:4px 0;color:#8a8a8a}
+nav button span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px}
+nav button.cur{background:none;color:#fff}
+nav button.cur span{background:var(--ink)}
+nav button em{display:none}
+nav #nAdd{background:#fff;color:var(--ink);border:1.5px solid var(--ink);width:48px;height:48px;font-size:26px;margin:0}
+.ov{background:#000a}
+.viewer{position:fixed;inset:0;z-index:25;background:#0b0b0b;display:flex;flex-direction:column}
+.vb{position:absolute;top:calc(14px + env(safe-area-inset-top));inset-inline-start:14px;width:42px;height:42px;border-radius:50%;background:#ffffff22;color:#fff;font-size:18px;z-index:2;backdrop-filter:blur(8px)}
+.vf{flex:1;min-height:0;display:grid;place-items:center;padding:64px 16px 14px}
+.vf iframe{width:min(100%,380px);height:100%;max-height:640px;border:0;border-radius:24px;background:#fff}
+.vs{background:#fff;border-radius:30px 30px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px;max-height:44vh;overflow:auto}
+.vs .note{margin:0}
+
+.page{position:fixed;inset:0;z-index:22;background:var(--bg);overflow:auto;padding:env(safe-area-inset-top) 0 40px}
+.pin{max-width:640px;margin:auto;padding:16px 18px;display:grid;gap:12px}
+.pin h2{font-size:24px;font-weight:800}
+.vb2{width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid var(--bd);font-size:18px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:#fff;border:1px solid var(--bd);border-radius:20px;padding:12px;display:grid;gap:2px}
+.stat small{color:var(--mu);font-size:12px}.stat b{font-size:19px}
+.bar{height:8px;background:#e5e5e5;border-radius:6px;margin:10px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
+.trow{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:14px;line-height:1.4}
+.lrow{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--bd);border-radius:16px;padding:10px;font-size:14px}
+.lrow small{display:block}
+.lrow .sp{min-width:0;overflow-wrap:anywhere}
+.lb{flex:none;font-size:11px;padding:3px 9px;border-radius:12px;border:1px solid #ccc;background:#fff}
+.lb.gemini{background:var(--ink);color:#fff;border-color:var(--ink)}.lb.error{background:#fee2e2;color:var(--dg);border-color:#fee2e2}
+.btn[disabled]{opacity:.4;pointer-events:none}
+
+/* ===== glass + sparing clay accent ===== */
+:root{--acc:#d63a1a}
+body{background:#efeeec;background-image:radial-gradient(50% 35% at 0% 30%,#0000000d,transparent 70%);background-attachment:fixed}
+.hello .acc{color:var(--acc)}
+#q{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.chips{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.chip{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.8)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}.chip.on b{color:#ffd2c4}
+.card{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 6px 24px #0000000a}
+.tag{background:rgba(255,255,255,.6);border-color:rgba(0,0,0,.08)}
+nav{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4)}
+nav button.cur span{background:none;color:var(--acc)}
+nav button.cur{color:var(--acc)}
+.sheet{background:rgba(255,255,255,.82);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px)}
+.ov{background:#0000004d}
+.banner{background:rgba(20,20,20,.86);backdrop-filter:blur(16px)}
+.stat,.lrow{background:rgba(255,255,255,.62);border-color:rgba(255,255,255,.85);backdrop-filter:blur(16px)}
+.page{background:#efeeec}
+.vs{background:rgba(255,255,255,.9);backdrop-filter:blur(24px)}
+.bar i{background:var(--acc)}
+/* gallery */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px}
+.tile{display:grid;gap:3px;cursor:pointer;min-width:0}
+.tile .cv{position:relative;aspect-ratio:1;border-radius:14px;background:linear-gradient(145deg,#ffffffcc,#ffffff55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffffaa;box-shadow:0 2px 10px #0000000f;background-size:cover;background-position:center;display:grid;place-items:center;font-size:30px;font-weight:800;color:#1a1a1acc}
+.tile b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile small{font-size:11px;color:var(--mu);margin-top:-3px}
+.cvb{position:absolute;bottom:5px;inset-inline-end:5px;width:24px;height:24px;border-radius:50%;background:#ffffffd0;font-size:11px;display:grid;place-items:center;opacity:.8}
+.sec{margin-top:4px}
+/* compact */
+header{padding:10px 14px 2px}
+.hello{font-size:26px;letter-spacing:-.6px;margin:2px 0 10px}
+#q{padding:9px 14px;font-size:15px}
+.chips{gap:6px;padding:8px 0 2px}
+.chip{padding:6px 12px;font-size:13px}
+main{padding:8px 14px;gap:9px}
+.banner{padding:8px 12px;font-size:13px;border-radius:16px}
+.card{padding:10px 11px 9px;border-radius:20px}
+.play{width:36px;height:36px;font-size:12px}
+.note{font-size:15px;line-height:1.3}
+.auth,.meta{font-size:12px}
+.tag{padding:3px 9px;font-size:12px}
+.btn{padding:6px 12px;font-size:13px}
+nav{padding:5px;border-radius:28px;max-width:170px}
+nav button{font-size:10px}
+nav button span{width:36px;height:36px;font-size:16px}
+nav #nAdd{width:42px;height:42px;font-size:22px}
+.sheet{padding:14px 14px calc(14px + env(safe-area-inset-bottom));gap:10px;border-radius:24px 24px 0 0}
+.sheet h2{font-size:17px}
+.f{padding:10px 12px}
+.pin{padding:12px 14px;gap:9px}.pin h2{font-size:19px}
+.stat{padding:9px;border-radius:14px}.stat b{font-size:16px}
+.lrow{padding:8px;font-size:13px}
+.vs{padding:14px;gap:8px}
+body{padding-bottom:96px}
+</style>
+</head>
+<body>
+<header>
+  <div class="sbar"><input id="q" type="search" placeholder="חיפוש בתיאורים ובתיקיות…" autocomplete="off"></div>
+  <div class="chips" id="chips"></div>
+</header>
+<main id="list"></main>
+<nav>
+  <button id="nHome" class="cur"><span>⌂</span></button>
+  <button id="nMenu"><span>⋯</span></button>
+</nav>
+<div id="toast"></div>
+<input type="file" id="file" accept=".json,application/json" multiple hidden>
+
+<script>
+const KEY = 'reelsvault.v1', DEF = 'למיון', SEP = ' / ';
+let db = { items: [], folders: [DEF] };
+const S = { q: '', path: null, open: new Set(), arm: null, skip: new Set(), sem: null, exp: null, semSet: new Set(), aiSet: new Set() };
+
+// ---------- storage ----------
+function load() { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.items)) { db = d; if (!Array.isArray(db.folders)) db.folders = []; const OLD = 'כללי / למיון'; db.folders = db.folders.filter(f => f !== OLD && f !== 'כללי'); db.items.forEach(i => i.folders = [...new Set(i.folders.map(f => f === OLD ? 'למיון' : f))]); } } catch (e) {} if (!db.folders.includes(DEF)) db.folders.push(DEF); }
+let COV = {}; try { COV = JSON.parse(localStorage.getItem('reelsvault.covers')) || {}; } catch (e) {}
+function pickCover(f) {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
+  i.onchange = () => { const fl = i.files[0]; if (!fl) return; const im = new Image(); im.onload = () => {
+    const n = 360, cv = document.createElement('canvas'); cv.width = cv.height = n; const k = Math.max(n / im.width, n / im.height), w = im.width * k, h = im.height * k;
+    cv.getContext('2d').drawImage(im, (n - w) / 2, (n - h) / 2, w, h); COV[f] = cv.toDataURL('image/jpeg', .78);
+    try { localStorage.setItem('reelsvault.covers', JSON.stringify(COV)); } catch (e) { toast('אין מקום לתמונה'); } URL.revokeObjectURL(im.src); render(); }; im.src = URL.createObjectURL(fl); };
+  i.click();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2400); }
+function mk() { const ov = document.createElement('div'); ov.className = 'ov'; document.body.appendChild(ov); ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); }); return ov; }
+
+// ---------- folders (paths joined by " / ") ----------
+const norm = p => String(p).split('/').map(s => s.trim().replace(/^#/, '')).filter(Boolean).join(SEP);
+const leaf = f => f.split(SEP).pop();
+const depth = f => f.split(SEP).length - 1;
+const parentOf = f => f.includes(SEP) ? f.slice(0, f.lastIndexOf(SEP)) : null;
+function ensure(p) { p = norm(p); if (!p) return; const parts = p.split(SEP); for (let i = 1; i <= parts.length; i++) { const a = parts.slice(0, i).join(SEP); if (!db.folders.includes(a)) db.folders.push(a); } }
+const inSub = (it, f) => it.folders.some(x => x === f || x.startsWith(f + SEP));
+const kids = p => db.folders.filter(f => p === null ? !f.includes(SEP) : (f.startsWith(p + SEP) && !f.slice(p.length + SEP.length).includes(SEP)))
+  .sort((a, b) => a === DEF ? 1 : b === DEF ? -1 : a.localeCompare(b, 'he'));
+const count = f => db.items.filter(i => inSub(i, f)).length;
+function remap(old, nw) { // rename/move folder and descendants
+  const m = f => (f === old || f.startsWith(old + SEP)) ? nw + f.slice(old.length) : f;
+  db.folders = [...new Set(db.folders.map(m))]; ensure(nw);
+  db.items.forEach(i => i.folders = [...new Set(i.folders.map(m))]);
+  db.folders.slice().forEach(ensure);
+}
+function delFolder(f) {
+  const gone = x => x === f || x.startsWith(f + SEP);
+  db.folders = db.folders.filter(x => !gone(x));
+  db.items.forEach(i => { i.folders = i.folders.filter(x => !gone(x)); if (!i.folders.length) { i.folders = [DEF]; i.sorted = false; } });
+}
+
+// ---------- instagram links ----------
+const RX = /instagram\.com\/(?:[\w.]+\/)?(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i;
+function parseIG(s) { const m = RX.exec(s || ''); if (!m) return null; const t = m[1].toLowerCase() === 'reels' ? 'reel' : m[1].toLowerCase(); return { code: m[2], url: `https://www.instagram.com/${t}/${m[2]}/`, embed: `https://www.instagram.com/${t}/${m[2]}/embed` }; }
+const codeOf = it => (parseIG(it.url) || {}).code;
+
+// ---------- render ----------
+const fmtDate = t => new Date(t).toLocaleDateString('he-IL', { day: 'numeric', month: 'short', year: 'numeric' });
+const unsorted = () => db.items.filter(i => !i.sorted && i.folders.length === 1 && i.folders[0] === DEF);
+function filtered() {
+  const q = S.q.trim().toLowerCase(), terms = q.split(/\s+/).filter(Boolean);
+  const base = db.items.filter(it => !S.path || inSub(it, S.path));
+  const text = it => (it.note + ' ' + (it.author || '') + ' ' + it.folders.join(' ') + ' ' + (it.aiTags || []).join(' ') + ' ' + (it.aiSummary || '')).toLowerCase();
+  S.semSet = new Set(); S.aiSet = new Set();
+  if (!terms.length) return base.sort((a, b) => b.date - a.date);
+  const lex = base.filter(it => { const t = text(it); return terms.every(w => t.includes(w)); }).sort((a, b) => b.date - a.date);
+  const seen = new Set(lex.map(i => i.id)), extra = [];
+  if (S.exp && S.exp.q === q) base.forEach(it => { if (!seen.has(it.id) && S.exp.terms.some(w => text(it).includes(w.toLowerCase()))) { extra.push(it); seen.add(it.id); S.aiSet.add(it.id); } });
+  if (S.sem && S.sem.q === q) { const by = new Map(base.map(i => [i.id, i])); S.sem.ids.forEach(id => { const it = by.get(id); if (it && !seen.has(id)) { extra.push(it); seen.add(id); S.semSet.add(id); } }); }
+  return lex.concat(extra);
+}
+const chip = (f, label, cls, n) => `<button class="chip ${cls || ''}" data-f="${esc(f || '')}">${esc(label)}${n === undefined ? '' : `<b>${n}</b>`}</button>`;
+function render() {
+  let h = chip('', 'הכל', S.path ? '' : 'on', db.items.length);
+  if (S.path) {
+    const parts = S.path.split(SEP);
+    parts.forEach((_, i) => { const a = parts.slice(0, i + 1).join(SEP); h += `<span class="sepdot">‹</span>` + chip(a, leaf(a), i === parts.length - 1 ? 'on' : 'up', count(a)); });
+    h += `<span class="sepdot">|</span>`;
+  }
+  h += kids(S.path).map(f => chip(f, leaf(f), '', count(f))).join('');
+  $('#chips').innerHTML = h; $('#chips').hidden = !S.path && !S.q.trim();
+  const items = filtered(), un = unsorted().length;
+  let out = (un && !S.q && !S.path) ? `<div class="banner"><span>${un} רילס ממתינים למיון</span><button class="btn pri" id="goSort">מיון מהיר</button></div>` : '';
+  if (!S.q.trim()) {
+    const ks = kids(S.path);
+    if (ks.length) out += `<div class="grid">${ks.map(f => { const c = COV[f]; return `<div class="tile" data-f="${esc(f)}"><div class="cv" ${c ? `style="background-image:url(${c})"` : ''}>${c ? '' : esc(leaf(f).trim().charAt(0))}<button class="cvb" data-cv="${esc(f)}" title="תמונת כיסוי">📷</button></div><b>${esc(leaf(f))}</b><small>${count(f)}</small></div>`; }).join('')}</div>`;
+    if (!S.path) { if (!db.items.length) out += `<div class="empty-state"><div>עדיין אין כאן רילס. שתפי ריל מאינסטגרם, לחצי +, או ייבאי דרך ⋯</div></div>`; $('#list').innerHTML = out; return; }
+    if (ks.length && items.length) out += `<small class="mu sec">כל הרילס בתיקייה</small>`;
+  }
+  if (!items.length) {
+    out += `<div class="empty-state"><div style="font-size:40px">🎞️</div>
+      <div>${db.items.length ? 'לא נמצאו תוצאות' : 'עדיין אין כאן רילס. שתפי ריל מאינסטגרם, לחצי +, או ייבאי דרך ⋯'}</div>${S.q.trim().length > 1 && set.key && !(S.exp && S.exp.q === S.q.trim().toLowerCase()) ? '<button class="btn" id="goExp">הרחבי חיפוש עם ג׳מיני</button>' : ''}</div>`;
+    $('#list').innerHTML = out; return;
+  }
+  out += items.slice(0, 300).map(it => {
+    const open = S.open.has(it.id), ig = parseIG(it.url);
+    return `<div class="card" data-id="${it.id}">
+      <div class="chead"><button class="play" data-a="play">▶</button>
+        <div class="ct"><div class="note ${it.note ? '' : 'empty'}">${it.note ? esc(it.note) : 'ללא תיאור'}</div>${it.author ? `<div class="auth">@${esc(it.author)}</div>` : ''}</div></div>
+      <div class="tags">${it.folders.map(f => `<span class="tag">${esc(f)}</span>`).join('')}</div>
+      <div class="meta"><span>${fmtDate(it.date)}${S.semSet.has(it.id) ? ' · קרוב במשמעות' : ''}${S.aiSet.has(it.id) ? ' · הרחבת AI' : ''}</span><span class="sp"></span>
+        <button class="btn sm" data-a="edit">עריכה</button>
+        <button class="btn sm ${S.arm === it.id ? 'red' : ''}" data-a="del">${S.arm === it.id ? 'למחוק?' : 'מחיקה'}</button>
+        <a class="btn go" href="${esc(it.url)}" target="_blank" rel="noopener">באינסטגרם <i>↗</i></a></div>
+      ${false ? `<div class="embed"><iframe src="${esc(ig.embed)}" loading="lazy" allowfullscreen allow="encrypted-media; autoplay; fullscreen"></iframe><small>לא נטען? ריל פרטי או שנמחק. פתחי באינסטגרם.</small></div>` : ''}
+    </div>`;
+  }).join('');
+  if (S.q.trim() && S.exp && S.exp.q === S.q.trim().toLowerCase()) out += `<small class="mu" style="text-align:center">הורחב עם ג׳מיני: ${esc(S.exp.terms.join(', '))}</small>`;
+  else if (S.q.trim().length > 1 && items.length < 6 && set.key) out += `<button class="btn" id="goExp" style="justify-self:center">מעט תוצאות? הרחבי חיפוש עם ג׳מיני</button>`;
+  if (items.length > 300) out += `<div class="empty-state">מוצגים 300 מתוך ${items.length}. צמצמי בחיפוש או בתיקייה.</div>`;
+  $('#list').innerHTML = out;
+}
+
+// ---------- add / edit / sort sheet ----------
+function openSheet(item, prefillUrl, opts) {
+  opts = opts || {};
+  const st = { folders: item ? [...item.folders].filter(f => !(opts.sort && f === DEF)) : [], browse: false };
+  const ov = mk();
+  const left = opts.sort ? unsorted().filter(i => !S.skip.has(i.id)).length : 0;
+  const ig0 = item ? parseIG(item.url) : null;
+  ov.innerHTML = `<div class="sheet">
+    <div class="row"><h2 class="sp">${opts.sort ? `מיון מהיר · נשארו ${left}` : item ? 'עריכת ריל' : 'שמירת ריל'}</h2><button class="btn sm" id="x">✕</button></div>
+    ${opts.sort && ig0 ? `<div class="embed"><iframe src="${esc(ig0.embed)}" allowfullscreen allow="encrypted-media; autoplay; fullscreen" style="height:380px"></iframe><a class="btn" href="${esc(item.url)}" target="_blank" rel="noopener">פתח באינסטגרם ↗</a></div>` : ''}
+    <div ${opts.sort ? 'hidden' : ''}><label>לינק לריל</label><input class="f" id="u" dir="ltr" placeholder="https://www.instagram.com/reel/…"></div>
+    <div><label>תיאור / מילות מפתח (אופציונלי)</label><textarea class="f" id="n" placeholder="למשל: חולצה מגניבה, תפירה קלה"></textarea></div>
+    <div><label>תיקיות (אפשר כמה; לתת-תיקייה: הורה / ילד)</label>
+      <div class="fbox" id="fb"></div><div class="sug" id="sg"></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="br">📂 Browse</button><span class="sp"></span><small class="mu">ריק = ${DEF}</small></div>
+      <div class="browse" id="bw" hidden></div></div>
+    ${item && set.key ? `<div class="row"><small class="mu sp" id="aitg">${(item.aiTags || []).length ? item.aiTags.map(t => '#' + esc(t)).join(' ') : 'אין עדיין תגיות AI'}</small><button class="btn" id="ai">שפר עם ג׳מיני</button></div>` : ''}
+    <div class="row">${opts.sort ? '<button class="btn" id="sk">דלג</button>' : ''}<button class="btn pri sp" id="sv" style="padding:12px">${opts.sort ? 'שמור והבא' : 'שמירה'}</button></div>
+  </div>`;
+  const u = ov.querySelector('#u'), n = ov.querySelector('#n');
+  u.value = item ? item.url : (prefillUrl || ''); n.value = item ? item.note : '';
+  const close = () => ov.remove();
+  ov.querySelector('#x').onclick = close;
+  const fb = ov.querySelector('#fb'), sg = ov.querySelector('#sg'), bw = ov.querySelector('#bw');
+  let inp;
+  const addF = v => { v = norm(v); if (v && !st.folders.some(f => f.toLowerCase() === v.toLowerCase())) st.folders.push(db.folders.find(f => f.toLowerCase() === v.toLowerCase()) || v); };
+  function drawF() {
+    const keep = inp ? inp.value : '';
+    fb.innerHTML = st.folders.map(f => `<span class="tag x" data-f="${esc(f)}">${esc(f)}</span>`).join('') + `<input id="fi" placeholder="${st.folders.length ? '' : 'הקלידי שם תיקייה…'}">`;
+    inp = fb.querySelector('#fi'); inp.value = keep; inp.oninput = drawS;
+    inp.onkeydown = e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addF(inp.value); inp.value = ''; drawF(); inp.focus(); } else if (e.key === 'Backspace' && !inp.value) { st.folders.pop(); drawF(); inp.focus(); } };
+    fb.querySelectorAll('.tag.x').forEach(t => t.onclick = () => { st.folders = st.folders.filter(f => f !== t.dataset.f); drawF(); drawB(); });
+    drawS();
+  }
+  function drawS() {
+    const v = inp.value.trim().toLowerCase();
+    const m = db.folders.filter(f => f !== DEF && !st.folders.includes(f) && (!v || f.toLowerCase().includes(v))).slice(0, 8);
+    const exact = db.folders.some(f => f.toLowerCase() === norm(v)) || st.folders.some(f => f.toLowerCase() === norm(v));
+    sg.innerHTML = m.map(f => `<button data-f="${esc(f)}">${esc(f)}</button>`).join('') + (v && !exact ? `<button data-new="1">+ צור «${esc(norm(inp.value))}»</button>` : '');
+    sg.querySelectorAll('button').forEach(b => b.onclick = () => { addF(b.dataset.new ? inp.value : b.dataset.f); inp.value = ''; drawF(); drawB(); inp.focus(); });
+  }
+  function drawB() {
+    bw.hidden = !st.browse;
+    const fs = [...db.folders].filter(f => f !== DEF).sort((a, b) => a.localeCompare(b, 'he'));
+    bw.innerHTML = fs.map(f => `<label style="padding-inline-start:${8 + depth(f) * 18}px"><input type="checkbox" ${st.folders.includes(f) ? 'checked' : ''} data-f="${esc(f)}">${esc(leaf(f))}</label>`).join('') || '<small class="mu">אין עדיין תיקיות</small>';
+    bw.querySelectorAll('input').forEach(c => c.onchange = () => { st.folders = c.checked ? [...st.folders, c.dataset.f] : st.folders.filter(f => f !== c.dataset.f); drawF(); });
+  }
+  ov.querySelector('#br').onclick = () => { st.browse = !st.browse; drawB(); };
+  drawF(); drawB();
+  setTimeout(() => n.focus(), 50);
+  const next = () => { close(); render(); const nx = unsorted().find(i => !S.skip.has(i.id)); if (nx) openSheet(nx, null, { sort: true }); else toast('סיימת את המיון 🎉'); };
+  if (opts.sort) ov.querySelector('#sk').onclick = () => { S.skip.add(item.id); next(); };
+  const aib = ov.querySelector('#ai');
+  if (aib) aib.onclick = async () => {
+    if (!n.value.trim()) return toast('כתבי קודם תיאור קצר');
+    aib.disabled = true; aib.textContent = 'חושב…';
+    try { item.note = n.value.trim(); const k = await enrich([{ id: item.id, note: item.note, author: item.author, folders: st.folders.length ? st.folders : item.folders }]); ov.querySelector('#aitg').textContent = (item.aiTags || []).map(t => '#' + t).join(' ') || '—'; queueIndex(); toast(k ? 'התגיות נוספו' : 'לא התקבלו תגיות'); }
+    catch (e) { toast('ג׳מיני: ' + e.message); }
+    aib.disabled = false; aib.textContent = 'שפר עם ג׳מיני';
+  };
+  ov.querySelector('#sv').onclick = () => {
+    const ig = parseIG(u.value);
+    if (!ig) return toast('לינק אינסטגרם לא תקין');
+    if (inp.value.trim()) addF(inp.value);
+    const fl = st.folders.length ? st.folders : [DEF];
+    fl.forEach(ensure);
+    if (item) { Object.assign(item, { url: ig.url, note: n.value.trim(), folders: fl, sorted: true }); }
+    else {
+      const dup = db.items.find(i => codeOf(i) === ig.code);
+      if (dup) { Object.assign(dup, { note: [dup.note, n.value.trim()].filter(Boolean).join(' · '), folders: [...new Set([...dup.folders.filter(f => f !== DEF || fl.includes(DEF)), ...fl])], sorted: true }); toast('הריל כבר קיים — עודכן'); }
+      else { db.items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), url: ig.url, note: n.value.trim(), folders: fl, date: Date.now(), sorted: true }); toast('נשמר ✓'); }
+    }
+    save(); logEv('data', item ? 'ריל עודכן' : 'ריל נשמר'); queueIndex();
+    if (opts.sort) next(); else { close(); render(); }
+  };
+}
+
+// ---------- viewer ----------
+function openViewer(it) {
+  const ig = parseIG(it.url); if (!ig) return;
+  const v = document.createElement('div'); v.className = 'viewer';
+  v.innerHTML = `<button class="vb" id="vx">✕</button>
+    <div class="vf"><iframe src="${esc(ig.embed)}" allowfullscreen allow="encrypted-media; autoplay; fullscreen"></iframe></div>
+    <div class="vs"><div class="note ${it.note ? '' : 'empty'}">${it.note ? esc(it.note) : 'ללא תיאור'}</div>${it.author ? `<div class="auth">@${esc(it.author)}</div>` : ''}
+      <div class="tags" style="margin:0">${it.folders.map(f => `<span class="tag">${esc(f)}</span>`).join('')}</div>${it.aiSummary ? `<small class="mu">${esc(it.aiSummary)}</small>` : ''}${(it.aiTags || []).length ? `<small class="mu">${it.aiTags.map(t => '#' + esc(t)).join(' ')}</small>` : ''}
+      <div class="row"><a class="btn pri sp" style="text-align:center;padding:14px" href="${esc(it.url)}" target="_blank" rel="noopener">פתח באינסטגרם ↗</a></div>
+      <small class="mu">לא נטען? ריל פרטי או שנמחק, או שנדרשת התחברות. פתחי באינסטגרם.</small></div>`;
+  document.body.appendChild(v);
+  v.querySelector('#vx').onclick = () => v.remove();
+}
+
+// ---------- folder manager ----------
+function openFolders() {
+  const ov = mk(); let edit = null, arm = null;
+  function draw() {
+    const fs = [...db.folders].sort((a, b) => a === DEF ? 1 : b === DEF ? -1 : a.localeCompare(b, 'he'));
+    ov.innerHTML = `<div class="sheet"><div class="row"><h2 class="sp">ניהול תיקיות</h2><button class="btn sm" id="x">✕</button></div>
+      <small class="mu">להעברת תיקייה לתוך תיקייה אחרת: ✏️ ואז לשנות את הנתיב, למשל «מתכונים / פסטות». תת-התיקיות זזות איתה.</small>
+      ${fs.map(f => edit === f
+        ? `<div class="row frow"><input class="f sp" id="ei" value="${esc(f)}"><button class="btn pri" data-s="${esc(f)}">שמור</button></div>`
+        : `<div class="row frow" style="padding-inline-start:${depth(f) * 18}px"><span class="sp">${esc(leaf(f))} <small class="mu">(${count(f)})</small></span>${f === DEF ? '' : `<button class="btn sm" data-e="${esc(f)}">✏️</button><button class="btn sm ${arm === f ? 'red' : ''}" data-d="${esc(f)}">${arm === f ? 'למחוק?' : '🗑️'}</button>`}</div>`).join('')}
+      <div class="row"><input class="f sp" id="nf" placeholder="תיקייה חדשה (אפשר: הורה / ילד)"><button class="btn pri" id="add">הוסף</button></div></div>`;
+    ov.querySelector('#x').onclick = () => { ov.remove(); render(); };
+    ov.querySelector('#add').onclick = () => { const v = norm(ov.querySelector('#nf').value); if (v) { ensure(v); save(); draw(); } };
+    ov.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { edit = b.dataset.e; draw(); });
+    ov.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { if (arm === b.dataset.d) { delFolder(b.dataset.d); if (S.path && !db.folders.includes(S.path)) S.path = null; arm = null; save(); } else arm = b.dataset.d; draw(); });
+    ov.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+      const old = b.dataset.s, nw = norm(ov.querySelector('#ei').value);
+      if (!nw || nw === old) { edit = null; return draw(); }
+      if (nw.startsWith(old + SEP)) { toast('אי אפשר להעביר תיקייה לתוך עצמה'); return; }
+      remap(old, nw); if (S.path === old) S.path = nw; edit = null; save(); draw();
+    });
+  }
+  draw();
+}
+
+// ---------- events ----------
+$('#q').oninput = e => { S.q = e.target.value; S.exp = S.exp && S.exp.q === S.q.trim().toLowerCase() ? S.exp : null; render(); scheduleSem(); };
+$('#nHome').onclick = () => { S.path = null; S.q = ''; $('#q').value = ''; render(); scrollTo({ top: 0, behavior: 'smooth' }); };
+$('#chips').onclick = e => { const b = e.target.closest('.chip'); if (b) { S.path = b.dataset.f || null; render(); } };
+$('#list').onclick = e => {
+  const cvb = e.target.closest('[data-cv]'); if (cvb) { pickCover(cvb.dataset.cv); return; }
+  const tl = e.target.closest('.tile'); if (tl) { S.path = tl.dataset.f; render(); scrollTo(0, 0); return; }
+  if (e.target.id === 'goSort') return startSort();
+  if (e.target.id === 'goExp') return expandQuery(S.q.trim().toLowerCase());
+  const card = e.target.closest('.card'); const a = e.target.closest('[data-a]'); if (!card || !a) return;
+  const it = db.items.find(i => i.id === card.dataset.id);
+  if (a.dataset.a === 'play') openViewer(it);
+  if (a.dataset.a === 'edit') openSheet(it);
+  if (a.dataset.a === 'del') { if (S.arm === it.id) { db.items = db.items.filter(i => i !== it); VEC.delete(it.id); idbDel(it.id); S.arm = null; save(); logEv('data', 'ריל נמחק'); toast('נמחק'); } else S.arm = it.id; render(); }
+};
+function startSort() { S.skip.clear(); const nx = unsorted()[0]; if (nx) openSheet(nx, null, { sort: true }); else toast('אין רילס שממתינים למיון'); }
+
+// ---------- menu ----------
+$('#nMenu').onclick = () => {
+  const ov = mk();
+  ov.innerHTML = `<div class="sheet"><h2>Sorty</h2>
+    <button class="btn" id="m0">הוספת ריל ידנית (הדבקת לינק)</button>
+    <button class="btn" id="m1">מיון מהיר (${unsorted().length})</button>
+    <button class="btn" id="m2">ניהול תיקיות</button>
+    <button class="btn" id="m5">מאחורי הקלעים (חיפוש חכם, ג׳מיני, יומן)</button>
+    <button class="btn" id="m3">⬆️ ייבוא (שמירות מאינסטגרם / גיבוי)</button>
+    <button class="btn" id="m4">⬇️ ייצוא גיבוי</button>
+    <small class="mu">ייבוא מאינסטגרם: Accounts Center ← Your information ← Export your information ← Saved ← JSON ← All time. אפשר לבחור כמה קבצים יחד. הקבצים נקראים על המכשיר בלבד.</small>
+    <button class="btn sm" id="cl">סגור</button></div>`;
+  ov.querySelector('#cl').onclick = () => ov.remove();
+  ov.querySelector('#m0').onclick = () => { ov.remove(); openSheet(); };
+  ov.querySelector('#m1').onclick = () => { ov.remove(); startSort(); };
+  ov.querySelector('#m2').onclick = () => { ov.remove(); openFolders(); };
+  ov.querySelector('#m5').onclick = () => { ov.remove(); openAdmin(); };
+  ov.querySelector('#m3').onclick = () => { ov.remove(); $('#file').click(); };
+  ov.querySelector('#m4').onclick = () => {
+    const txt = JSON.stringify(db, null, 2);
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = 'reels-backup.json'; a.click(); } catch (e) {}
+    try { navigator.clipboard.writeText(txt).then(() => toast('הועתק גם ללוח')); } catch (e) {}
+  };
+};
+
+// ---------- import ----------
+function shape(o, d) {
+  d = d || 0;
+  if (Array.isArray(o)) return `[${o.length}]` + (o.length && d < 6 ? ' ' + shape(o[0], d + 1) : '');
+  if (o && typeof o === 'object') return d > 6 ? '{…}' : '{' + Object.keys(o).slice(0, 8).map(k => k + ': ' + shape(o[k], d + 1)).join(', ') + '}';
+  if (typeof o === 'string') return RX.test(o) ? '"<IG link>"' : `"str(${o.length})"`;
+  return typeof o;
+}
+function nameOf(e) {
+  if (!e || typeof e !== 'object') return '';
+  const gen = /^(collections?|saved|name|שם)$/i;
+  const m = e.string_map_data;
+  if (m && typeof m === 'object') for (const k of Object.keys(m)) { const v = m[k]; if (v && typeof v.value === 'string' && v.value.trim() && !/saved on/i.test(k)) return v.value.trim(); }
+  if (typeof e.title === 'string' && e.title.trim() && !gen.test(e.title.trim())) return e.title.trim();
+  if (typeof e.name === 'string' && e.name.trim()) return e.name.trim();
+  return '';
+}
+function linksIn(o, out, ts) {
+  out = out || [];
+  if (Array.isArray(o)) o.forEach(x => linksIn(x, out, ts));
+  else if (o && typeof o === 'object') { const t = o.timestamp || ts; Object.values(o).forEach(v => linksIn(v, out, t)); }
+  else if (typeof o === 'string' && RX.test(o)) out.push([o, ts]);
+  return out;
+}
+function walk(o, coll, res) {
+  if (Array.isArray(o)) {
+    let cur = coll;
+    for (const e of o) {
+      if (e && typeof e === 'object' && !Array.isArray(e)) {
+        const L = linksIn(e), nm = nameOf(e);
+        if (!L.length) { if (nm && o.length > 1) cur = nm; else walk(e, cur, res); continue; }
+        if (nm && L.length >= 2) { L.forEach(([u, ts]) => res.push({ u, ts, coll: nm })); continue; }
+        L.forEach(([u, ts]) => res.push({ u, ts, coll: cur, author: L.length === 1 && nm && !cur ? nm : (nm && L.length === 1 ? nm : '') }));
+      } else walk(e, cur, res);
+    }
+  } else if (o && typeof o === 'object') Object.values(o).forEach(v => walk(v, coll, res));
+}
+$('#file').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
+  const snap = JSON.stringify(db); let rep = [];
+  for (const f of files) {
+    rep.push(`── ${f.name} (${(f.size / 1048576).toFixed(1)} MB)`);
+    try {
+      const j = JSON.parse(await f.text());
+      rep.push('מפתחות עליונים: ' + (Array.isArray(j) ? `[מערך ${j.length}]` : Object.keys(j).join(', ')));
+      if (Array.isArray(j.items) && Array.isArray(j.folders)) {
+        const have = new Set(db.items.map(i => i.id)); let n = 0;
+        j.items.forEach(i => { if (!have.has(i.id)) { db.items.push(i); n++; } });
+        j.folders.forEach(ensure); rep.push(`גיבוי של האפליקציה: שוחזרו ${n} פריטים`); continue;
+      }
+      const res = []; walk(j, null, res);
+      const byCode = new Map(db.items.map(i => [codeOf(i), i])); let added = 0, merged = 0; const colls = {}, uniq = new Set(); let noColl = 0;
+      for (const r of res) {
+        const ig = parseIG(r.u); if (!ig) continue; uniq.add(ig.code);
+        const cn = r.coll ? norm(String(r.coll).replace(/\//g, '-')) : '';
+        let it = byCode.get(ig.code);
+        if (!it) { it = { id: 'i' + ig.code, url: ig.url, note: '', folders: [], date: r.ts ? r.ts * 1000 : Date.now(), sorted: false }; db.items.push(it); byCode.set(ig.code, it); added++; } else merged++;
+        if (r.author && !it.author) it.author = r.author;
+        if (cn) { ensure(cn); if (!it.folders.includes(cn)) it.folders.push(cn); colls[cn] = (colls[cn] || 0) + 1; it.sorted = true; } else noColl++;
+      }
+      db.items.forEach(i => { if (!i.folders.length) i.folders = [DEF]; else if (i.folders.length > 1) i.folders = i.folders.filter(x => x !== DEF); });
+      rep.push(`נמצאו ${res.length} לינקים (${uniq.size} ייחודיים). חדשים: ${added}, כבר קיימים/כפולים: ${merged}`);
+      const cl = Object.entries(colls).sort((a, b) => b[1] - a[1]);
+      rep.push(`תיקיות שזוהו: ${cl.length}` + (cl.length ? '\n' + cl.map(([k, v]) => `  ${k}: ${v}`).join('\n') : ''));
+      rep.push(`לינקים בלי תיקייה: ${noColl}`);
+      rep.push('מבנה הקובץ (ערכים מוסתרים):\n' + shape(j));
+    } catch (err) { rep.push('שגיאה בקריאת הקובץ: ' + err.message); }
+  }
+  save(); render(); logEv('data', `ייבוא: ${files.length} קבצים`, rep.filter(l => /^נמצאו|^תיקיות שזוהו/.test(l)).join(' | ').slice(0, 200)); queueIndex();
+  const ov = mk(), txt = rep.join('\n');
+  ov.innerHTML = `<div class="sheet"><h2>דוח ייבוא</h2><small class="mu">הדוח לא כולל כיתובים או שמות משתמשים, רק מבנה ושמות תיקיות. אפשר להעתיק ולהדביק לקלוד.</small>
+    <pre class="rep" id="rp"></pre>
+    <div class="row"><button class="btn pri" id="cp">העתק דוח</button><button class="btn" id="un">בטל ייבוא</button><span class="sp"></span><button class="btn sm" id="ok">סגור</button></div></div>`;
+  ov.querySelector('#rp').textContent = txt;
+  ov.querySelector('#ok').onclick = () => ov.remove();
+  ov.querySelector('#cp').onclick = () => { try { navigator.clipboard.writeText(txt).then(() => toast('הועתק'), () => toast('סמני והעתיקי ידנית')); } catch (e) { toast('סמני והעתיקי ידנית'); } };
+  ov.querySelector('#un').onclick = () => { db = JSON.parse(snap); save(); render(); ov.remove(); toast('הייבוא בוטל'); };
+};
+
+// ================= settings / log =================
+const SKEY = 'reelsvault.settings', LKEY = 'reelsvault.log';
+let set = { smart: false, sens: 0.82, key: '', model: 'gemini-2.5-flash', cap: 50, auto: false, usage: { d: '', calls: 0, tokens: 0 }, life: { calls: 0, tokens: 0 } };
+let LOG = [];
+function loadSet() { try { Object.assign(set, JSON.parse(localStorage.getItem(SKEY)) || {}); } catch (e) {} try { LOG = JSON.parse(localStorage.getItem(LKEY)) || []; } catch (e) {} }
+function saveSet() { try { localStorage.setItem(SKEY, JSON.stringify(set)); } catch (e) {} }
+let logT; function logEv(k, m, x) { LOG.push({ t: Date.now(), k, m, x: x || '' }); if (LOG.length > 400) LOG = LOG.slice(-400); clearTimeout(logT); logT = setTimeout(() => { try { localStorage.setItem(LKEY, JSON.stringify(LOG)); } catch (e) {} }, 400); refreshAdmin(); }
+const today = () => new Date().toISOString().slice(0, 10);
+function usage() { if (set.usage.d !== today()) set.usage = { d: today(), calls: 0, tokens: 0 }; return set.usage; }
+
+// ================= IndexedDB (vectors) =================
+const VEC = new Map();
+const idb = () => new Promise((res, rej) => { const r = indexedDB.open('reelsvault', 1); r.onupgradeneeded = () => r.result.createObjectStore('vec', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function idbAll() { const d = await idb(); return new Promise((res, rej) => { const q = d.transaction('vec').objectStore('vec').getAll(); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function idbPut(recs) { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('vec', 'readwrite'), s = t.objectStore('vec'); recs.forEach(r => s.put(r)); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function idbDel(id) { try { const d = await idb(); d.transaction('vec', 'readwrite').objectStore('vec').delete(id); } catch (e) {} }
+async function idbClear() { const d = await idb(); return new Promise(res => { const t = d.transaction('vec', 'readwrite'); t.objectStore('vec').clear(); t.oncomplete = res; }); }
+async function loadVec() { try { (await idbAll()).forEach(r => VEC.set(r.id, r)); } catch (e) { logEv('error', 'קריאת האינדקס נכשלה', e.message); } }
+
+// ================= local embeddings (in-browser) =================
+const EM = { state: 'off', pipe: null, loading: null, err: '', files: {} };
+async function loadModel() {
+  if (EM.pipe) return EM.pipe; if (EM.loading) return EM.loading;
+  EM.state = 'loading'; const t0 = performance.now(); logEv('local', 'מוריד/טוען את מודל החיפוש החכם (פעם ראשונה כ-100MB)');
+  EM.loading = (async () => {
+    const m = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3');
+    m.env.allowLocalModels = false;
+    EM.pipe = await m.pipeline('feature-extraction', 'Xenova/multilingual-e5-small', { dtype: 'q8', progress_callback: p => { if (p.file) EM.files[p.file] = p.progress || 0; refreshAdmin(); } });
+    EM.state = 'ready'; logEv('local', `המודל מוכן (${((performance.now() - t0) / 1000).toFixed(1)} שניות)`); refreshAdmin(); return EM.pipe;
+  })().catch(e => { EM.state = 'error'; EM.err = e.message; EM.loading = null; logEv('error', 'טעינת המודל נכשלה', e.message); throw e; });
+  return EM.loading;
+}
+async function embed(texts, prefix) {
+  if (window.__embedStub) return window.__embedStub(texts, prefix);
+  const pipe = await loadModel(); const out = await pipe(texts.map(t => prefix + t), { pooling: 'mean', normalize: true });
+  const d = out.dims[1]; return texts.map((_, i) => out.data.slice(i * d, (i + 1) * d));
+}
+function embText(it) {
+  const fl = it.folders.filter(f => f !== DEF).join(' ');
+  const body = [it.note, it.aiSummary, (it.aiTags || []).join(' ')].filter(Boolean).join('. ');
+  if (!body && !fl) return '';
+  return [body, it.author ? '@' + it.author : '', fl].filter(Boolean).join(' | ');
+}
+function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h; }
+const IDX = { run: false, done: 0, total: 0, stop: false };
+async function buildIndex(force) {
+  if (IDX.run) return;
+  const todo = db.items.filter(it => { const t = embText(it); if (!t) return false; const v = VEC.get(it.id); return force || !v || v.h !== hash(t); });
+  if (!todo.length) { logEv('local', 'האינדקס מעודכן, אין מה לעדכן'); toast('האינדקס מעודכן'); return; }
+  Object.assign(IDX, { run: true, done: 0, total: todo.length, stop: false }); const t0 = performance.now();
+  logEv('local', `בונה אינדקס חכם ל-${todo.length} פריטים (במכשיר, בלי שליחה החוצה)`);
+  try {
+    for (let i = 0; i < todo.length && !IDX.stop; i += 16) {
+      const chunk = todo.slice(i, i + 16); const vs = await embed(chunk.map(embText), 'passage: ');
+      const recs = chunk.map((it, j) => ({ id: it.id, h: hash(embText(it)), v: vs[j] })); recs.forEach(r => VEC.set(r.id, r)); await idbPut(recs);
+      IDX.done += chunk.length; refreshAdmin(); await new Promise(r => setTimeout(r));
+    }
+    logEv('local', `האינדקס ${IDX.stop ? 'נעצר' : 'הושלם'}: ${IDX.done}/${IDX.total} פריטים, ${((performance.now() - t0) / 1000).toFixed(1)} שניות`);
+  } catch (e) { logEv('error', 'בניית האינדקס נכשלה', e.message); toast('בניית האינדקס נכשלה'); }
+  IDX.run = false; refreshAdmin();
+}
+let idxT; function queueIndex() { if (!set.smart) return; clearTimeout(idxT); idxT = setTimeout(() => buildIndex(false), 2000); }
+
+// ================= Gemini (only on demand) =================
+async function gemini(purpose, prompt, sent) {
+  if (!set.key) throw new Error('לא הוגדר מפתח');
+  const u = usage(); if (u.calls >= set.cap) { logEv('gemini', `נחסם: הגעת לתקרה היומית (${set.cap} קריאות)`, purpose); throw new Error('הגעת לתקרה היומית'); }
+  const t0 = performance.now(); u.calls++; set.life.calls++;
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(set.model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': set.key }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json' } }) });
+    const j = await r.json().catch(() => ({}));
+    const ms = Math.round(performance.now() - t0);
+    if (!r.ok) { const msg = (j.error && j.error.message) || ('HTTP ' + r.status); logEv('gemini', `נכשל (${r.status}) · ${purpose} · ${ms}ms`, msg.slice(0, 160)); throw new Error(r.status === 429 ? 'מגבלת קצב של ג׳מיני' : msg.slice(0, 80)); }
+    const tk = (j.usageMetadata && j.usageMetadata.totalTokenCount) || 0; u.tokens += tk; set.life.tokens += tk; saveSet();
+    logEv('gemini', `הצלחה · ${purpose} · ${ms}ms · ${tk} טוקנים`, `נשלח: ${sent} (טקסט בלבד, בלי לינקים) · מודל ${set.model}`);
+    const txt = (((j.candidates || [])[0] || {}).content || { parts: [{}] }).parts.map(p => p.text || '').join('');
+    return JSON.parse(txt.replace(/^```json|```$/g, '').trim());
+  } catch (e) { saveSet(); if (!/ג׳מיני|תקרה|HTTP|quota|API/.test(e.message)) logEv('error', `${purpose}: ${e.message}`); throw e; }
+}
+async function expandQuery(q) {
+  try {
+    const r = await gemini('הרחבת חיפוש', `המשתמשת מחפשת בארכיון אישי של רילס. שאילתה: "${q}". החזירי JSON בלבד: {"terms":[עד 12 מילות חיפוש קשורות, נרדפות וצורות כתיב אחרות, בעברית ובאנגלית]}`, 'שאילתת החיפוש בלבד');
+    S.exp = { q, terms: (r.terms || []).map(String).slice(0, 12) }; scheduleSem(); render();
+  } catch (e) { toast('ג׳מיני: ' + e.message); }
+}
+async function enrich(list) { // list: [{note, author, folders, id}] up to 25
+  const payload = list.map((x, i) => ({ i, note: x.note, author: x.author || '', folders: x.folders.filter(f => f !== DEF) }));
+  const r = await gemini('העשרת פריטים', `לכל פריט בארכיון רילס אישי יש תיאור קצר, שם חשבון ותיקיות. אל תמציאי עובדות על הסרטון. מתוך הטקסט בלבד, החזירי לכל פריט תגיות חיפוש (עד 8: נרדפות, מונחים קרובים, בעברית ובאנגלית) ומשפט תקציר קצר בעברית. החזירי JSON בלבד: [{"i":number,"tags":[string],"summary":string}]. פריטים: ${JSON.stringify(payload)}`, `${list.length} פריטים (תיאור, שם חשבון, תיקיות)`);
+  let n = 0; (Array.isArray(r) ? r : r.items || []).forEach(o => { const src = list[o.i], it = src && db.items.find(x => x.id === src.id); if (it && Array.isArray(o.tags)) { it.aiTags = o.tags.slice(0, 10).map(String); it.aiSummary = String(o.summary || ''); it.aiAt = Date.now(); n++; } });
+  save(); return n;
+}
+async function bulkEnrich() {
+  const c = db.items.filter(i => (i.note || '').trim().length >= 3 && !i.aiTags);
+  ADM.busy = true; let done = 0; logEv('gemini', `מתחיל העשרה מרוכזת: ${c.length} פריטים`);
+  try { for (let i = 0; i < c.length; i += 25) { done += await enrich(c.slice(i, i + 25).map(it => ({ id: it.id, note: it.note, author: it.author, folders: it.folders }))); ADM.msg = `הועשרו ${done}/${c.length}`; refreshAdmin(); } }
+  catch (e) { ADM.msg = 'נעצר: ' + e.message; }
+  ADM.busy = false; logEv('gemini', `העשרה מרוכזת הסתיימה: ${done} פריטים`); queueIndex(); refreshAdmin();
+}
+
+// ================= semantic search =================
+let semT;
+function scheduleSem() {
+  clearTimeout(semT); S.sem = null; const q = S.q.trim().toLowerCase(); if (q.length < 2) return;
+  semT = setTimeout(async () => {
+    const t0 = performance.now(); let ids = [];
+    if (set.smart && VEC.size) {
+      try {
+        const [v] = await embed([q + (S.exp && S.exp.q === q ? ' ' + S.exp.terms.join(' ') : '')], 'query: ');
+        if (S.q.trim().toLowerCase() !== q) return;
+        const sc = []; VEC.forEach((r, id) => { let d = 0; for (let k = 0; k < v.length; k++) d += v[k] * r.v[k]; if (d >= set.sens) sc.push([id, d]); });
+        ids = sc.sort((a, b) => b[1] - a[1]).slice(0, 40).map(x => x[0]); S.sem = { q, ids };
+      } catch (e) { return; }
+    }
+    const total = filtered(), lexN = total.length - (S.semSet ? S.semSet.size : 0) - (S.aiSet ? S.aiSet.size : 0);
+    render();
+    logEv('search', `«${q}» → ${total.length} תוצאות (מילולי ${lexN}${set.smart ? ', לפי משמעות ' + (S.semSet ? S.semSet.size : 0) : ''}) · ${Math.round(performance.now() - t0)}ms`, set.smart ? 'מקומי, בלי שליחה החוצה' : '');
+    if (set.auto && set.key && total.length < 3 && !(S.exp && S.exp.q === q)) expandQuery(q);
+  }, 450);
+}
+
+// ================= admin ("behind the scenes") =================
+const ADM = { draw: null, tab: 'sum', busy: false, msg: '', f: 'all', arm: null, est: '' };
+function refreshAdmin() { if (ADM.draw && ADM.tab !== 'set') ADM.draw(); }
+function openAdmin() {
+  const pg = document.createElement('div'); pg.className = 'page'; document.body.appendChild(pg);
+  try { navigator.storage.estimate().then(e => { ADM.est = `${(e.usage / 1048576).toFixed(1)} MB`; refreshAdmin(); }); } catch (e) {}
+  const KL = { gemini: "ג׳מיני", local: 'מקומי', search: 'חיפוש', data: 'נתונים', error: 'שגיאה' };
+  const tm = t => new Date(t).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const st = (a, b) => `<div class="stat"><small>${a}</small><b>${b}</b></div>`;
+  function draw() {
+    ADM.draw = draw; const u = usage();
+    const modelTxt = { off: 'כבוי', loading: 'נטען…', ready: 'מוכן', error: 'שגיאה' }[EM.state] + (EM.state === 'loading' ? ' ' + Math.round(Object.values(EM.files).reduce((a, b) => a + b, 0) / Math.max(1, Object.keys(EM.files).length)) + '%' : '');
+    let body = '';
+    if (ADM.tab === 'sum') {
+      body = `<div class="stats">${st('רילס שמורים', db.items.length)}${st('באינדקס חכם', `${VEC.size}/${db.items.length}`)}${st('מודל מקומי', modelTxt)}${st('אחסון באפליקציה', ADM.est || '…')}${st("ג׳מיני היום", `${u.calls}/${set.cap}`)}${st('טוקנים היום', u.tokens)}${st("ג׳מיני סה״כ", set.life.calls + ' קריאות')}${st('מפתח ג׳מיני', set.key ? 'מוגדר' : 'לא מוגדר')}</div>
+      ${IDX.run ? `<div class="card"><b>בונה אינדקס… ${IDX.done}/${IDX.total}</b><div class="bar"><i style="width:${Math.round(IDX.done / IDX.total * 100)}%"></i></div><button class="btn" id="stop">עצור</button></div>` : ''}
+      ${ADM.msg ? `<div class="card">${esc(ADM.msg)}</div>` : ''}
+      <div class="card" style="display:grid;gap:8px"><b>פעולות</b>
+        <button class="btn pri" id="a1" ${set.smart ? '' : 'disabled'}>בנה / עדכן אינדקס חכם (מקומי)</button>
+        <button class="btn" id="a2" ${set.key && !ADM.busy ? '' : 'disabled'}>${ADM.arm === 'bulk' ? `בטוחה? ${Math.ceil(db.items.filter(i => (i.note || '').trim().length >= 3 && !i.aiTags).length / 25)} קריאות לג׳מיני` : 'העשרת תיאורים בג׳מיני (תגיות ותקציר)'}</button>
+        <button class="btn" id="a3" ${set.key ? '' : 'disabled'}>בדיקת חיבור לג׳מיני</button>
+        <button class="btn" id="a4">מחק את האינדקס המקומי</button></div>
+      <div class="card"><b>מי עושה מה</b><small class="mu" style="display:block;margin-top:6px">• <b>במכשיר שלך:</b> שמירה, חיפוש מילולי, חיפוש לפי משמעות. שום דבר לא יוצא החוצה, מלבד הורדה חד-פעמית של המודל.<br>• <b>ג׳מיני, רק כשמבקשים:</b> הרחבת חיפוש (כשיש מעט תוצאות) והעשרת תיאורים. נשלח אליו טקסט בלבד: תיאור, שם חשבון, שמות תיקיות או מילת החיפוש. לעולם לא לינקים או סרטונים.<br>• כל פעולה כזאת נרשמת ביומן.</small></div>`;
+    } else if (ADM.tab === 'set') {
+      body = `<div class="card" style="display:grid;gap:10px"><b>חיפוש חכם (מקומי)</b>
+        <label class="trow"><input type="checkbox" id="s1" ${set.smart ? 'checked' : ''}> הפעלה. בפעם הראשונה יורד מודל של כ-100MB, ואז הכול עובד אצלך במכשיר.</label>
+        <div><label>רגישות: ${set.sens.toFixed(2)} (גבוה = פחות תוצאות, מדויקות יותר)</label><input type="range" id="s2" min="0.70" max="0.92" step="0.01" value="${set.sens}" style="width:100%"></div></div>
+      <div class="card" style="display:grid;gap:10px"><b>ג׳מיני (רק כשצריך)</b>
+        <div><label>מפתח API (נשמר רק במכשיר הזה)</label><input class="f" type="password" id="g1" dir="ltr" value="${esc(set.key)}" placeholder="AIza…" autocomplete="off"></div>
+        <div><label>שם מודל</label><input class="f" id="g2" dir="ltr" value="${esc(set.model)}"></div>
+        <div><label>תקרת קריאות ליום</label><input class="f" id="g3" type="number" min="1" max="1000" value="${set.cap}"></div>
+        <label class="trow"><input type="checkbox" id="g4" ${set.auto ? 'checked' : ''}> הרחבת חיפוש אוטומטית כשיש פחות מ-3 תוצאות (אחרת: רק בלחיצה על כפתור)</label>
+        <div class="row"><button class="btn pri sp" id="gs">שמור</button><button class="btn" id="gc">מחק מפתח</button></div>
+        <small class="mu">מפתח חינמי: Google AI Studio. בשכבה החינמית גוגל עשויה להשתמש בתוכן שנשלח לשיפור המוצרים שלה, ולכן נשלח רק טקסט קצר.</small></div>`;
+    } else {
+      const L = LOG.filter(e => ADM.f === 'all' || e.k === ADM.f).slice().reverse().slice(0, 150);
+      body = `<div class="chips" style="position:static;padding-top:0">${['all', 'gemini', 'local', 'search', 'data', 'error'].map(k => `<button class="chip ${ADM.f === k ? 'on' : ''}" data-lf="${k}">${k === 'all' ? 'הכל' : KL[k]}</button>`).join('')}</div>
+      <div class="row"><button class="btn" id="lc">העתק יומן</button><button class="btn" id="lx">נקה יומן</button></div>
+      ${L.length ? L.map(e => `<div class="lrow"><span class="lb ${e.k}">${KL[e.k]}</span><div class="sp"><div>${esc(e.m)}</div>${e.x ? `<small class="mu">${esc(e.x)}</small>` : ''}<small class="mu">${tm(e.t)}</small></div></div>`).join('') : '<div class="empty-state">היומן ריק</div>'}`;
+    }
+    pg.innerHTML = `<div class="pin"><div class="row"><button class="vb2" id="back">→</button><h2 class="sp">מאחורי הקלעים</h2></div>
+      <div class="chips" style="position:static;padding:8px 0">${[['sum', 'סקירה'], ['set', 'הגדרות'], ['log', 'יומן']].map(([k, l]) => `<button class="chip ${ADM.tab === k ? 'on' : ''}" data-t="${k}">${l}</button>`).join('')}</div>${body}</div>`;
+    const $$ = s => pg.querySelector(s);
+    $$('#back').onclick = () => { ADM.draw = null; pg.remove(); render(); };
+    pg.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { ADM.tab = b.dataset.t; draw(); });
+    pg.querySelectorAll('[data-lf]').forEach(b => b.onclick = () => { ADM.f = b.dataset.lf; draw(); });
+    if (ADM.tab === 'sum') {
+      $$('#a1') && ($$('#a1').onclick = () => { buildIndex(false); });
+      $$('#stop') && ($$('#stop').onclick = () => { IDX.stop = true; });
+      $$('#a2').onclick = () => { if (ADM.arm === 'bulk') { ADM.arm = null; bulkEnrich(); } else { ADM.arm = 'bulk'; draw(); } };
+      $$('#a3').onclick = async () => { ADM.msg = 'בודק…'; draw(); try { await gemini('בדיקת חיבור', 'החזירי JSON: {"ok":true}', 'הודעת בדיקה, בלי נתונים'); ADM.msg = 'החיבור לג׳מיני עובד'; } catch (e) { ADM.msg = 'החיבור נכשל: ' + e.message; } draw(); };
+      $$('#a4').onclick = async () => { await idbClear(); VEC.clear(); logEv('local', 'האינדקס המקומי נמחק'); draw(); };
+    } else if (ADM.tab === 'set') {
+      $$('#s1').onchange = e => { set.smart = e.target.checked; saveSet(); logEv('local', set.smart ? 'חיפוש חכם הופעל' : 'חיפוש חכם כובה'); if (set.smart) { loadVec(); } S.sem = null; };
+      $$('#s2').oninput = e => { set.sens = +e.target.value; saveSet(); e.target.previousElementSibling.textContent = `רגישות: ${set.sens.toFixed(2)} (גבוה = פחות תוצאות, מדויקות יותר)`; };
+      $$('#gs').onclick = () => { set.key = $$('#g1').value.trim(); set.model = $$('#g2').value.trim() || 'gemini-2.5-flash'; set.cap = Math.max(1, +$$('#g3').value || 50); set.auto = $$('#g4').checked; saveSet(); logEv('data', 'הגדרות ג׳מיני נשמרו' + (set.key ? '' : ' (בלי מפתח)')); toast('נשמר'); };
+      $$('#gc').onclick = () => { set.key = ''; saveSet(); logEv('data', 'מפתח ג׳מיני נמחק'); draw(); };
+    } else {
+      $$('#lc').onclick = () => { const t = LOG.map(e => `${tm(e.t)} [${KL[e.k]}] ${e.m}${e.x ? ' — ' + e.x : ''}`).join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('הועתק')); } catch (e) { toast('סמני והעתיקי ידנית'); } };
+      $$('#lx').onclick = () => { LOG = []; try { localStorage.removeItem(LKEY); } catch (e) {} draw(); };
+    }
+  }
+  draw();
+}
+
+// ---------- init: share target ----------
+load(); loadSet(); if (set.smart) { loadVec(); setTimeout(() => loadModel().catch(() => {}), 2500); } render();
+(function () {
+  const p = new URLSearchParams(location.search);
+  const blob = [p.get('url'), p.get('text'), p.get('title')].filter(Boolean).join(' ');
+  if (blob) { const ig = parseIG(blob); history.replaceState(null, '', location.pathname); openSheet(null, ig ? ig.url : ''); }
+})();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
