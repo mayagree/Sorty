@@ -320,8 +320,8 @@ function render() {
     $('#list').innerHTML = out; return;
   }
   const thumb = it => { const g = parseIG(it.url); return `<div class="cv" style="${mesh(it.folders[0] || '')}" ${g ? `data-try="${esc(g.url + 'media/?size=m')}"` : ''}></div>`; };
-  if (set.vr === 'g') out += `<div class="grid rg">${items.slice(0, 300).map(it => `<div class="rt" data-id="${it.id}" data-a="play">${thumb(it)}<button class="eb" data-a="edit">${IC.edit}</button><small>${it.note ? esc(it.note) : (it.author ? '@' + esc(it.author) : 'ללא תיאור')}</small></div>`).join('')}</div>`;
-  else if (set.vr === 'l') out += `<div class="lst">${items.slice(0, 300).map(it => `<div class="rr" data-id="${it.id}" data-a="play">${thumb(it)}<div class="ct"><b>${it.note ? esc(it.note) : 'ללא תיאור'}</b><small>${it.author ? '@' + esc(it.author) + ' · ' : ''}${esc(it.folders.map(leaf).join(', '))}</small></div><button class="btn sm" data-a="edit">${IC.edit}</button><button class="btn sm ${S.arm === it.id ? 'red' : ''}" data-a="del">${S.arm === it.id ? 'למחוק?' : IC.trash}</button></div>`).join('')}</div>`;
+  if (set.vr === 'g') out += `<div class="grid rg">${items.slice(0, 300).map(it => `<div class="rt" data-id="${it.id}" data-a="play">${thumb(it)}<small>${it.note ? esc(it.note) : (it.author ? '@' + esc(it.author) : 'ללא תיאור')}</small></div>`).join('')}</div>`;
+  else if (set.vr === 'l') out += `<div class="lst">${items.slice(0, 300).map(it => `<div class="rr" data-id="${it.id}" data-a="play">${thumb(it)}<div class="ct"><b>${it.note ? esc(it.note) : 'ללא תיאור'}</b><small>${it.author ? '@' + esc(it.author) + ' · ' : ''}${esc(it.folders.map(leaf).join(', '))}</small></div></div>`).join('')}</div>`;
   else   out += items.slice(0, 300).map(it => {
     const open = S.open.has(it.id), ig = parseIG(it.url);
     return `<div class="card" data-id="${it.id}">
@@ -467,10 +467,14 @@ function openViewer(it) {
     <div class="vf"><iframe scrolling="yes" src="${esc(ig.embed)}" allowfullscreen allow="encrypted-media; autoplay; fullscreen"></iframe></div>
     <div class="vs"><div class="note ${it.note ? '' : 'empty'}">${it.note ? esc(it.note) : 'ללא תיאור'}</div>${it.author ? `<div class="auth">@${esc(it.author)}</div>` : ''}
       <div class="tags" style="margin:0">${it.folders.map(f => `<span class="tag">${esc(f)}</span>`).join('')}</div>${it.aiSummary ? `<small class="mu">${esc(it.aiSummary)}</small>` : ''}${(it.aiTags || []).length ? `<small class="mu">${it.aiTags.map(t => '#' + esc(t)).join(' ')}</small>` : ''}
+      <div class="row"><button class="btn sm" id="ve">${IC.edit} עריכה</button><button class="btn sm" id="vd">${IC.trash} מחיקה</button></div>
       <div class="row"><a class="btn pri sp" style="text-align:center;padding:14px" href="${esc(it.url)}" target="_blank" rel="noopener">פתח באינסטגרם ${IC.ext}</a></div>
       <small class="mu">לא נטען? ריל פרטי או שנמחק, או שנדרשת התחברות. פתחי באינסטגרם.</small></div>`;
   document.body.appendChild(v);
   v.querySelector('#vx').onclick = () => v.remove();
+  v.querySelector('#ve').onclick = () => { v.remove(); openSheet(it); };
+  v.querySelector('#vd').onclick = e => { const b = e.currentTarget; if (!b.dataset.arm) { b.dataset.arm = 1; b.classList.add('red'); b.innerHTML = 'למחוק? לחצי שוב'; return; }
+    db.items = db.items.filter(i => i !== it); VEC.delete(it.id); idbDel(it.id); save(); logEv('data', 'ריל נמחק'); toast('נמחק'); v.remove(); render(); };
 }
 
 // ---------- folder manager ----------
