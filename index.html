@@ -209,7 +209,12 @@ let db = { items: [], folders: [DEF] };
 const S = { q: '', path: null, open: new Set(), arm: null, skip: new Set(), sem: null, exp: null, semSet: new Set(), aiSet: new Set() };
 
 // ---------- storage ----------
-function load() { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.items)) { db = d; if (!Array.isArray(db.folders)) db.folders = []; const OLD = 'כללי / למיון'; db.folders = db.folders.filter(f => f !== OLD && f !== 'כללי'); db.items.forEach(i => i.folders = [...new Set(i.folders.map(f => f === OLD ? 'למיון' : f))]); } } catch (e) {} if (!db.folders.includes(DEF)) db.folders.push(DEF); }
+function fixMoji(s) {
+  if (typeof s !== 'string' || !/[\u0080-\u00ff]/.test(s)) return s;
+  for (let i = 0; i < s.length; i++) if (s.charCodeAt(i) > 255) return s;
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(s, c => c.charCodeAt(0))); } catch (e) { return s; }
+}
+function load() { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.items)) { db = d; if (!Array.isArray(db.folders)) db.folders = []; const OLD = 'כללי / למיון'; db.folders = db.folders.filter(f => f !== OLD && f !== 'כללי'); db.items.forEach(i => i.folders = [...new Set(i.folders.map(f => f === OLD ? 'למיון' : f))]); db.folders = [...new Set(db.folders.map(fixMoji))]; db.items.forEach(i => { i.folders = [...new Set(i.folders.map(fixMoji))]; if (i.author) i.author = fixMoji(i.author); if (i.note) i.note = fixMoji(i.note); }); } } catch (e) {} if (!db.folders.includes(DEF)) db.folders.push(DEF); }
 let COV = {}; try { COV = JSON.parse(localStorage.getItem('reelsvault.covers')) || {}; } catch (e) {}
 function pickCover(f) {
   const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
@@ -479,11 +484,11 @@ function shape(o, d) {
 function nameOf(e) {
   if (!e || typeof e !== 'object') return '';
   const gen = /^(collections?|saved|name|שם)$/i;
-  const m = e.string_map_data;
-  if (m && typeof m === 'object') for (const k of Object.keys(m)) { const v = m[k]; if (v && typeof v.value === 'string' && v.value.trim() && !/saved on/i.test(k)) return v.value.trim(); }
-  if (Array.isArray(e.label_values)) for (const x of e.label_values) if (x && typeof x.label === 'string' && /^(name|שם)$/i.test(x.label.trim()) && typeof x.value === 'string' && x.value.trim()) return x.value.trim();
-  if (typeof e.title === 'string' && e.title.trim() && !gen.test(e.title.trim())) return e.title.trim();
-  if (typeof e.name === 'string' && e.name.trim()) return e.name.trim();
+  const m = e.string_map_data; const fx = fixMoji;
+  if (m && typeof m === 'object') for (const k of Object.keys(m)) { const v = m[k]; if (v && typeof v.value === 'string' && v.value.trim() && !/saved on/i.test(k)) return fx(v.value.trim()); }
+  if (Array.isArray(e.label_values)) for (const x of e.label_values) if (x && typeof x.label === 'string' && /^(name|שם)$/i.test(x.label.trim()) && typeof x.value === 'string' && x.value.trim()) return fx(x.value.trim());
+  if (typeof e.title === 'string' && e.title.trim() && !gen.test(e.title.trim())) return fx(e.title.trim());
+  if (typeof e.name === 'string' && e.name.trim()) return fx(e.name.trim());
   return '';
 }
 function linksIn(o, out, ts) {
