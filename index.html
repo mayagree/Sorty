@@ -222,6 +222,10 @@ body{padding-bottom:96px}
 .vi{position:absolute;top:0;left:50%;transform-origin:50% 0;overflow:hidden}
 .vi iframe{display:block;width:100%;height:calc(100% + 330px);margin-top:-52px;border:0;background:#000}
 .viewer .vs{flex:none;max-height:none;min-height:0;border-radius:20px 20px 0 0;margin:0;position:relative;padding:12px 14px calc(14px + env(safe-area-inset-bottom));gap:6px}
+.tb{gap:10px}
+nav{inset-inline:0;bottom:0;max-width:none;width:100%;margin:0;border-radius:0;border:0;border-top:1px solid var(--bd);box-shadow:none;padding:4px 24px calc(4px + env(safe-area-inset-bottom));background:rgba(244,243,241,.94);justify-content:space-around}
+nav button{flex:none;width:90px}
+body{padding-bottom:64px}
 </style>
 </head>
 <body>
@@ -359,13 +363,13 @@ function render() {
     $('#list').innerHTML = out; return;
   }
   const thumb = (it, cap) => { const g = parseIG(it.url); return `<div class="cv" style="${mesh(it.folders[0] || '')}" ${g ? `data-try="${esc((it.th ? it.th + '|' : '') + g.url + 'media/?size=m')}"` : ''}>${cap ? `<span class="cap">${esc((it.note || (it.author ? '@' + it.author : '')).slice(0, 70))}</span>` : ''}</div>`; };
-  if (set.vr === 'g') out += `<div class="grid rg">${items.slice(0, 300).map(it => `<div class="rt" data-id="${it.id}" data-a="play">${thumb(it, 1)}<small>${it.note ? esc(it.note) : (it.author ? '@' + esc(it.author) : 'ללא תיאור')}</small></div>`).join('')}</div>`;
-  else if (set.vr === 'l') out += `<div class="lst">${items.slice(0, 300).map(it => `<div class="rr" data-id="${it.id}" data-a="play">${thumb(it)}<div class="ct"><b>${it.note ? esc(it.note) : 'ללא תיאור'}</b><small>${it.author ? '@' + esc(it.author) + ' · ' : ''}${esc(it.folders.map(leaf).join(', '))}</small></div></div>`).join('')}</div>`;
+  if (set.vr === 'g') out += `<div class="grid rg">${items.slice(0, 300).map(it => `<div class="rt" data-id="${it.id}" data-a="play">${thumb(it, 1)}${it.note || it.author ? `<small>${it.note ? esc(it.note) : '@' + esc(it.author)}</small>` : ''}</div>`).join('')}</div>`;
+  else if (set.vr === 'l') out += `<div class="lst">${items.slice(0, 300).map(it => `<div class="rr" data-id="${it.id}" data-a="play">${thumb(it)}<div class="ct">${it.note ? `<b>${esc(it.note)}</b>` : ''}<small>${it.author ? '@' + esc(it.author) + ' · ' : ''}${esc(it.folders.map(leaf).join(', '))}</small></div></div>`).join('')}</div>`;
   else   out += items.slice(0, 300).map(it => {
     const open = S.open.has(it.id), ig = parseIG(it.url);
     return `<div class="card" data-id="${it.id}">
       <div class="chead"><button class="play" data-a="play">${IC.play}</button>
-        <div class="ct"><div class="note ${it.note ? '' : 'empty'}">${it.note ? esc(it.note) : 'ללא תיאור'}</div>${it.author ? `<div class="auth">@${esc(it.author)}</div>` : ''}</div></div>
+        <div class="ct">${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}${it.author ? `<div class="auth">@${esc(it.author)}</div>` : ''}</div></div>
       <div class="tags">${it.folders.map(f => `<span class="tag">${esc(f)}</span>`).join('')}</div>
       <div class="meta"><span>${fmtDate(it.date)}${S.semSet.has(it.id) ? ' · קרוב במשמעות' : ''}${S.aiSet.has(it.id) ? ' · הרחבת AI' : ''}</span><span class="sp"></span>
         <button class="btn sm" data-a="edit">עריכה</button>
@@ -512,7 +516,7 @@ function openViewer(it0, list) {
     const it = list[idx], ig = parseIG(it.url) || { embed: '' };
     v.innerHTML = `<div class="vtop"><button class="vb" id="vx">${IC.x}</button><div class="vpl">${it.folders.map(f => `<span class="tag">${esc(f)}</span>`).join('')}</div></div>
     <div class="vf"><div class="vi"><iframe src="${esc(ig.embed)}" allowfullscreen allow="encrypted-media; autoplay; fullscreen"></iframe></div></div>
-    <div class="vs"><div class="row" style="align-items:flex-start"><div class="sp"><div class="note ${it.note ? '' : 'empty'}">${it.note ? esc(it.note) : 'ללא תיאור'}</div>${it.author ? `<div class="auth">@${esc(it.author)}</div>` : ''}</div><button class="btn sm" id="vm">${IC.more}</button></div>
+    <div class="vs"><div class="row" style="align-items:flex-start"><div class="sp">${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}${it.author ? `<div class="auth">@${esc(it.author)}</div>` : ''}</div><button class="btn sm" id="vm">${IC.more}</button></div>
       ${it.aiSummary ? `<small class="mu">${esc(it.aiSummary)}</small>` : ''}${(it.aiTags || []).length ? `<small class="mu">${it.aiTags.map(t => '#' + esc(t)).join(' ')}</small>` : ''}
       <small class="mu">אם לא מתנגן:</small>
       <div class="row"><button class="btn sm" id="vp" ${idx >= list.length - 1 ? 'disabled' : ''}>${IC.chevR}</button><a class="btn pri sp" style="text-align:center;padding:12px" href="${esc(it.url)}" target="_blank" rel="noopener">פתח באינסטגרם ${IC.ext}</a><button class="btn sm" id="vn" ${idx <= 0 ? 'disabled' : ''}>${IC.chevL}</button></div>
