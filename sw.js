@@ -1,4 +1,4 @@
-const C = 'sorty-v3';
+const C = 'sorty-v4';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-v2-192.png', 'icon-v2-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))));
 self.addEventListener('activate', e => e.waitUntil(

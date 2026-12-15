@@ -178,7 +178,9 @@ nav button.cur{color:var(--acc)}
 .lst .tile b{flex:1;font-size:14px}.lst .tile small{margin:0}
 .rg{grid-template-columns:repeat(3,1fr)}
 .rt{position:relative;display:grid;gap:3px;min-width:0;cursor:pointer}
-.cv .ef{position:absolute;top:0;left:0;width:326px;height:700px;border:0;transform-origin:0 0;pointer-events:none;background:#fff}
+.cv{overflow:hidden;isolation:isolate}
+.cv .ef{position:absolute;top:0;left:0;width:326px;height:700px;border:0;transform-origin:0 0;pointer-events:none;background:#000;opacity:0;transition:opacity .35s}
+.cv .ef.sh{opacity:1}
 .rt .cv,.rr .cv{position:relative;overflow:hidden;aspect-ratio:3/4;border-radius:12px;background-size:cover;background-position:center;border:1px solid #ffffffaa}
 .rt small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mu)}
 .rt .eb{position:absolute;top:5px;inset-inline-end:5px;width:24px;height:24px;border-radius:50%;border:0;background:#ffffffd0;font-size:11px;padding:0}
@@ -613,10 +615,12 @@ function load1b(cv, fin) {
   (function next() { const e = urls.shift(); if (!e) { if (keys.length) { PV.fail++; keys.forEach(k => PM[k] = { f: Date.now() }); } embedCover(cv); pvDone(); return fin(); } const im = new Image(); im.referrerPolicy = e[1]; const to = setTimeout(() => { im.onload = im.onerror = null; next(); }, 8000);
     im.onload = () => { clearTimeout(to); if (im.naturalWidth > 20) { cv.style.backgroundImage = `url(${e[0]})`; cv.classList.add('ph'); PV.ok++; delete PM[e[2]]; pvDone(); fin(); } else next(); }; im.onerror = () => { clearTimeout(to); next(); }; im.src = e[0]; })();
 }
+const EMB = { x: 42, y: 108, w: 244 };
 function embedCover(cv) {
   const m = /instagram\.com\/(reel|p|tv)\/([\w-]+)\//.exec(cv.dataset.try || ''); if (!m || cv.querySelector('.ef')) return;
-  const w = cv.clientWidth; if (!w) return; const f = document.createElement('iframe'); f.className = 'ef'; f.loading = 'lazy'; f.tabIndex = -1; f.setAttribute('scrolling', 'no');
-  const k = w / 326; f.style.transform = `scale(${k}) translateY(-56px)`; f.src = `https://www.instagram.com/${m[1]}/${m[2]}/embed/`; cv.prepend(f); cv.classList.add('ph');
+  const w = cv.clientWidth; if (!w) return; const f = document.createElement('iframe'); f.className = 'ef'; f.tabIndex = -1; f.setAttribute('scrolling', 'no');
+  const k = w / EMB.w, h = cv.clientHeight / k; f.style.transform = `scale(${k}) translate(${-EMB.x}px,${-(EMB.y + (437 - h) / 2 - 0)}px)`;
+  f.onload = () => setTimeout(() => f.classList.add('sh'), 900); f.src = `https://www.instagram.com/${m[1]}/${m[2]}/embed/`; cv.prepend(f); cv.classList.add('ph');
 }
 function observeCovers() { document.querySelectorAll('.cv[data-try]').forEach(cv => IO ? IO.observe(cv) : tryCover(cv)); }
 let lpT, lpDone = false;
