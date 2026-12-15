@@ -176,7 +176,10 @@ nav button.cur{color:var(--acc)}
 .lst .tile{display:flex;align-items:center;gap:10px;grid-template-columns:none}
 .lst .tile .cv{width:40px;height:40px;aspect-ratio:auto;border-radius:10px;flex:none}
 .lst .tile b{flex:1;font-size:14px}.lst .tile small{margin:0}
-.rg{grid-template-columns:repeat(3,1fr)}
+.rg{grid-template-columns:repeat(2,1fr);gap:12px 10px}
+.tile .cv{aspect-ratio:3/4}
+.lst .tile .cv{aspect-ratio:auto}
+.rg .rt .cv{aspect-ratio:9/16}
 .rt{position:relative;display:grid;gap:3px;min-width:0;cursor:pointer}
 .cv{overflow:hidden;isolation:isolate}
 .cv .ef{position:absolute;top:0;left:0;width:326px;height:700px;border:0;transform-origin:0 0;pointer-events:none;background:#000;opacity:0;transition:opacity .35s}
@@ -248,7 +251,7 @@ body{padding-bottom:64px}
 const KEY = 'reelsvault.v1', DEF = 'למיון', SEP = ' / ';
 let db = { items: [], folders: [DEF] };
 const IC = {edit: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',trash: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',grid: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',list: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',play: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>',x: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M6 6l12 12M18 6L6 18"/></svg>',ext: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M7 17L17 7M9 7h8v8"/></svg>',film: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 10h5M3 14h5M16 10h5M16 14h5"/></svg>',folder: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>',up: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>',down: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>',chevL: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M15 6l-6 6 6 6"/></svg>', chevR: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M9 6l6 6-6 6"/></svg>', more: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" style="vertical-align:-.14em"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>', check: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M5 12l5 5 9-10"/></svg>', back: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'};
-const S = { q: '', path: null, open: new Set(), arm: null, skip: new Set(), sem: null, exp: null, semSet: new Set(), aiSet: new Set() };
+const S = { sa: new Set(), q: '', path: null, open: new Set(), arm: null, skip: new Set(), sem: null, exp: null, semSet: new Set(), aiSet: new Set() };
 
 // ---------- storage ----------
 function fixMoji(s) {
@@ -343,7 +346,7 @@ function filtered() {
 const chip = (f, label, cls, n) => `<button class="chip ${cls || ''}" data-f="${esc(f || '')}">${esc(label)}${n === undefined ? '' : `<b>${n}</b>`}</button>`;
 const VWS = new Map(); let curVw = null;
 function paint(out) {
-  const L = $('#list'), q = S.q.trim(), key = q ? '\0q' : [S.path, S.ed, set.vf, set.vr, DV, !!(S.path || kids(S.path).length)].join('|');
+  const L = $('#list'), q = S.q.trim(), key = q ? '\0q' : [S.path, S.ed, set.vf, set.vr, DV, S.sa.has(S.path), !!(S.path || kids(S.path).length)].join('|');
   if (curVw) { curVw.hidden = true; curVw._y = scrollY; }
   let v = VWS.get(key);
   if (q && v) { v.remove(); VWS.delete(key); v = null; }
@@ -374,7 +377,8 @@ function render() {
     if (ks.length) { const lst = set.vf === 'l'; out += `<div class="${lst ? 'lst' : 'grid'}${S.ed ? ' ed' : ''}">${ks.map(f => { const c = COV[f]; const last = c ? [] : db.items.filter(i => inSub(i, f)).sort((a, b) => b.date - a.date).slice(0, 4).map(i => ({ g: parseIG(i.url), th: i.th })).filter(x => x.g).flatMap(x => (x.th ? [x.th] : []).concat(x.g.url + 'media/?size=m'));
       return `<div class="tile" data-f="${esc(f)}"><div class="cv" ${c ? `style="background-image:url(${c})"` : `style="${mesh(f)}" data-try="${esc(last.join('|'))}"`}></div><b>${esc(leaf(f))}</b><small>${count(f)}</small></div>`; }).join('')}</div>`; }
     if (!S.path) { if (!db.items.length) out += `<div class="empty-state"><div>עדיין אין כאן רילס. שתפי ריל מאינסטגרם או ייבאי דרך ⋯</div></div>`; paint(out); return; }
-    if (items.length) out += `<div class="tb"><small class="mu sp">${ks.length ? 'כל הרילס בתיקייה' : ''}</small><button class="vt" data-vt="vr">${set.vr === 'g' ? IC.list : IC.grid}</button></div>`;
+    if (ks.length && items.length && !S.sa.has(S.path)) { out += `<div class="tb"><button class="vt" data-sa="1">הצגת כל ${items.length} הרילס בתיקייה</button></div>`; paint(out); return; }
+    if (items.length) out += `<div class="tb"><small class="mu sp">${ks.length ? '<button class="vt" data-sa="1">הסתרת הרילס</button>' : ''}</small><button class="vt" data-vt="vr">${set.vr === 'g' ? IC.list : IC.grid}</button></div>`;
   }
   if (!items.length) {
     out += `<div class="empty-state"><div style="font-size:40px">${IC.film}</div>
@@ -635,7 +639,7 @@ const EMB = { x: 42, y: 108, w: 244 };
 function embedCover(cv) {
   const m = /instagram\.com\/(reel|p|tv)\/([\w-]+)\//.exec(cv.dataset.try || ''); if (!m || cv.querySelector('.ef')) return;
   const w = cv.clientWidth; if (!w) return; const f = document.createElement('iframe'); f.className = 'ef'; f.tabIndex = -1; f.setAttribute('scrolling', 'no');
-  const k = w / EMB.w, h = cv.clientHeight / k; f.style.transform = `scale(${k}) translate(${-EMB.x}px,${-(EMB.y + (437 - h) / 2 - 0)}px)`;
+  const k = w / EMB.w, h = cv.clientHeight / k; f.style.transform = `scale(${k}) translate(${-EMB.x}px,${-(EMB.y + (437 - h) / 2)}px)`;
   f.onload = () => setTimeout(() => f.classList.add('sh'), 900); f.src = `https://www.instagram.com/${m[1]}/${m[2]}/embed/`; cv.prepend(f); cv.classList.add('ph');
 }
 function observeCovers() { document.querySelectorAll('.cv[data-try]').forEach(cv => IO ? IO.observe(cv) : tryCover(cv)); }
@@ -646,6 +650,7 @@ $('#list').addEventListener('contextmenu', e => { if (e.target.closest('.tile'))
 $('#list').onclick = e => {
   if (lpDone) { lpDone = false; return; }
   const cvb = e.target.closest('[data-cv]'); if (cvb) { pickCover(cvb.dataset.cv); return; }
+  if (e.target.closest('[data-sa]')) { S.sa.has(S.path) ? S.sa.delete(S.path) : S.sa.add(S.path); render(); return; }
   const tl = e.target.closest('.tile'); if (tl) { setPath(tl.dataset.f); render(); scrollTo(0, 0); return; }
   if (e.target.id === 'goSort') return startSort();
   if (e.target.id === 'goExp') return expandQuery(S.q.trim().toLowerCase());
