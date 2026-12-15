@@ -270,7 +270,7 @@ function pickCover(f) {
     try { localStorage.setItem('reelsvault.covers', JSON.stringify(COV)); } catch (e) { toast('אין מקום לתמונה'); } URL.revokeObjectURL(im.src); render(); }; im.src = URL.createObjectURL(fl); };
   i.click();
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('אין מקום לשמור! ייצאי גיבוי ב-⋯'); } }
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function toast(m, lb, fn) { const t = $('#toast'); t.textContent = m; if (lb) { const b = document.createElement('button'); b.className = 'ta'; b.textContent = lb; b.onclick = () => { t.classList.remove('on'); fn(); }; t.appendChild(b); } t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), lb ? 6000 : 2400); }
@@ -950,6 +950,7 @@ function openAdmin() {
 }
 
 let PEND_TH = '';
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(ok => logEv('local', ok ? 'אחסון קבוע אושר: הדפדפן לא ימחק את הנתונים לבד' : 'אחסון קבוע לא אושר')); } catch (e) {}
 // ---------- init: share target ----------
 load(); loadSet(); if (set.smart) { loadVec(); setTimeout(() => loadModel().catch(() => {}), 2500); } render();
 (function () {
