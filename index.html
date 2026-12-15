@@ -365,9 +365,7 @@ function render() {
   if (S.path) {
     const parts = S.path.split(SEP);
     parts.forEach((_, i) => { const a = parts.slice(0, i + 1).join(SEP); h += `<span class="sepdot">‹</span>` + chip(a, leaf(a), i === parts.length - 1 ? 'on' : 'up', count(a)); });
-    h += `<span class="sepdot">|</span>`;
   }
-  h += kids(S.path).map(f => chip(f, leaf(f), '', count(f))).join('');
   $('#chips').innerHTML = h; $('#chips').hidden = !S.path && !S.q.trim();
   const items = filtered(), un = unsorted().length;
   let out = (un && !S.q && !S.path) ? `<div class="banner"><span>${un} רילס ממתינים למיון</span><button class="btn pri" id="goSort">מיון מהיר</button></div>` : '';
