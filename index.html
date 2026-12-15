@@ -327,6 +327,7 @@ function delFolder(f) {
 
 // ---------- instagram links ----------
 const RX = /instagram\.com\/(?:[\w.]+\/)?(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i;
+const igApp = u => { const g = parseIG(u); return g ? `intent://www.instagram.com/${/\/(reel|p|tv)\//.exec(g.url)[1]}/${g.code}/#Intent;scheme=https;package=com.instagram.android;S.browser_fallback_url=${encodeURIComponent(g.url)};end` : u; };
 function parseIG(s) { const m = RX.exec(s || ''); if (!m) return null; const t = m[1].toLowerCase() === 'reels' ? 'reel' : m[1].toLowerCase(); return { code: m[2], url: `https://www.instagram.com/${t}/${m[2]}/`, embed: `https://www.instagram.com/${t}/${m[2]}/embed` }; }
 const codeOf = it => (parseIG(it.url) || {}).code;
 
@@ -397,7 +398,7 @@ function render() {
       <div class="meta"><span>${fmtDate(it.date)}${S.semSet.has(it.id) ? ' · קרוב במשמעות' : ''}${S.aiSet.has(it.id) ? ' · הרחבת AI' : ''}</span><span class="sp"></span>
         <button class="btn sm" data-a="edit">עריכה</button>
         <button class="btn sm ${S.arm === it.id ? 'red' : ''}" data-a="del">${S.arm === it.id ? 'למחוק?' : 'מחיקה'}</button>
-        <a class="btn go" href="${esc(it.url)}" target="_blank" rel="noopener">באינסטגרם <i>${IC.ext}</i></a></div>
+        <a class="btn go" href="${esc(igApp(it.url))}" rel="noopener">באינסטגרם <i>${IC.ext}</i></a></div>
       ${false ? `<div class="embed"><iframe src="${esc(ig.embed)}" loading="lazy" allowfullscreen allow="encrypted-media; autoplay; fullscreen"></iframe><small>לא נטען? ריל פרטי או שנמחק. פתחי באינסטגרם.</small></div>` : ''}
     </div>`;
   }).join('');
@@ -542,7 +543,7 @@ function openViewer(it0, list) {
     <div class="vs"><div class="row" style="align-items:flex-start"><div class="sp">${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}${it.author ? `<div class="auth">@${esc(it.author)}</div>` : ''}</div><button class="btn sm" id="vm">${IC.more}</button></div>
       ${it.aiSummary ? `<small class="mu">${esc(it.aiSummary)}</small>` : ''}${(it.aiTags || []).length ? `<small class="mu">${it.aiTags.map(t => '#' + esc(t)).join(' ')}</small>` : ''}
       <small class="mu">אם לא מתנגן:</small>
-      <div class="row"><button class="btn sm" id="vp" ${idx >= list.length - 1 ? 'disabled' : ''}>${IC.chevR}</button><a class="btn pri sp" style="text-align:center;padding:12px" href="${esc(it.url)}" target="_blank" rel="noopener">פתח באינסטגרם ${IC.ext}</a><button class="btn sm" id="vn" ${idx <= 0 ? 'disabled' : ''}>${IC.chevL}</button></div>
+      <div class="row"><button class="btn sm" id="vp" ${idx >= list.length - 1 ? 'disabled' : ''}>${IC.chevR}</button><a class="btn pri sp" style="text-align:center;padding:12px" href="${esc(igApp(it.url))}" rel="noopener">פתח באינסטגרם ${IC.ext}</a><button class="btn sm" id="vn" ${idx <= 0 ? 'disabled' : ''}>${IC.chevL}</button></div>
       ${list.length > 1 ? `<small class="mu" style="text-align:center">${idx + 1} / ${list.length}</small>` : ''}</div>`;
     fit();
     v.querySelector('#vx').onclick = () => v.remove();
