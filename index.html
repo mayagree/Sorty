@@ -361,12 +361,12 @@ function paint(out) {
   curVw = v;
 }
 function render() {
-  let h = chip('', 'הכל', S.path ? '' : 'on', db.items.length);
+  let h = chip('', 'הכל', S.path ? '' : 'on');
   if (S.path) {
     const parts = S.path.split(SEP);
-    parts.forEach((_, i) => { const a = parts.slice(0, i + 1).join(SEP); h += `<span class="sepdot">‹</span>` + chip(a, leaf(a), i === parts.length - 1 ? 'on' : 'up', count(a)); });
+    parts.forEach((_, i) => { const a = parts.slice(0, i + 1).join(SEP); h += `<span class="sepdot">‹</span>` + chip(a, leaf(a), i === parts.length - 1 ? 'on' : 'up'); });
   }
-  $('#chips').innerHTML = h; $('#chips').hidden = !S.path && !S.q.trim();
+  $('#chips').innerHTML = h; $('#chips').hidden = !S.path && !S.q.trim(); const cOn = $('#chips .on'); if (cOn && !$('#chips').hidden) cOn.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   const items = filtered(), un = unsorted().length;
   let out = (un && !S.q && !S.path) ? `<div class="banner"><span>${un} רילס ממתינים למיון</span><button class="btn pri" id="goSort">מיון מהיר</button></div>` : '';
   if (!S.q.trim()) {
@@ -634,7 +634,7 @@ function load1b(cv, fin) {
   (function next() { const e = urls.shift(); if (!e) { if (keys.length) { PV.fail++; keys.forEach(k => PM[k] = { f: Date.now() }); } embedCover(cv); pvDone(); return fin(); } const im = new Image(); im.referrerPolicy = e[1]; const to = setTimeout(() => { im.onload = im.onerror = null; next(); }, 8000);
     im.onload = () => { clearTimeout(to); if (im.naturalWidth > 20) { cv.style.backgroundImage = `url(${e[0]})`; cv.classList.add('ph'); PV.ok++; delete PM[e[2]]; pvDone(); fin(); } else next(); }; im.onerror = () => { clearTimeout(to); next(); }; im.src = e[0]; })();
 }
-const EMB = { x: 45, y: 62, w: 236, vh: 418 };
+const EMB = { x: 53, y: 66, w: 219, vh: 389 };
 function embedCover(cv) {
   const m = /instagram\.com\/(reel|p|tv)\/([\w-]+)\//.exec(cv.dataset.try || ''); if (!m || cv.querySelector('.ef')) return;
   const w = cv.clientWidth; if (!w) return; const f = document.createElement('iframe'); f.className = 'ef'; f.tabIndex = -1; f.setAttribute('scrolling', 'no');
